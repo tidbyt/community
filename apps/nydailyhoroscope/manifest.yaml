@@ -1,0 +1,8 @@
+---
+id: ny-daily-horoscope
+name: NY Horoscope
+summary: NY Daily News horoscopes
+desc: Shows the daily horoscope for the zodiac sign you pick, with the sign's glyph in white on a background color you choose. Text is fetched daily from the New York Daily News horoscope column.
+author: gomipanda666
+fileName: ny_daily_horoscope.star
+packageName: nydailyhoroscope

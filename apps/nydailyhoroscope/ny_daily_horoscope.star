@@ -1,0 +1,332 @@
+"""
+Applet: NY Horoscope
+Summary: NY Daily News horoscopes
+Description: Shows the daily horoscope for the zodiac sign you pick, with
+    the sign's glyph in white on a background color you choose and a font
+    picker for the text. Horoscope text is fetched live each day from the
+    New York Daily News horoscope column (WordPress API, Horoscopes
+    category).
+Author: gomipanda666
+"""
+
+load("encoding/base64.star", "base64")
+load("http.star", "http")
+load("render.star", "render")
+load("schema.star", "schema")
+
+# ---------------------------------------------------------------------------
+# Source
+#
+# The New York Times does not publish a daily horoscope (no horoscope
+# section exists on nytimes.com). The New York paper that does -- and the
+# one with a clean, fetchable feed -- is the New York Daily News.
+# Its WordPress API gives us today's post as structured JSON, no scraping
+# of HTML pages and no API key needed:
+#
+#   categories=251 is the "Horoscopes" category
+#   per_page=1 + default date-desc order = today's horoscope post
+#
+# To use a different source later, this URL is the only line you have to
+# change (as long as the new source keeps the <h3>Sign</h3> layout), or
+# rewrite get_horoscope() below.
+# ---------------------------------------------------------------------------
+HOROSCOPE_URL = "https://www.nydailynews.com/wp-json/wp/v2/posts?categories=251&per_page=1&_fields=title,content"
+CACHE_TTL = 21600  # 6 hours, in seconds -- horoscopes only change once a day
+
+SIGNS = {
+    "aries": {"name": "Aries", "code": "ARI", "dates": "Mar 21 - Apr 19", "line1": "3/21", "line2": "4/19"},
+    "taurus": {"name": "Taurus", "code": "TAU", "dates": "Apr 20 - May 20", "line1": "4/20", "line2": "5/20"},
+    "gemini": {"name": "Gemini", "code": "GEM", "dates": "May 21 - Jun 20", "line1": "5/21", "line2": "6/20"},
+    "cancer": {"name": "Cancer", "code": "CAN", "dates": "Jun 21 - Jul 22", "line1": "6/21", "line2": "7/22"},
+    "leo": {"name": "Leo", "code": "LEO", "dates": "Jul 23 - Aug 22", "line1": "7/23", "line2": "8/22"},
+    "virgo": {"name": "Virgo", "code": "VIR", "dates": "Aug 23 - Sep 22", "line1": "8/23", "line2": "9/22"},
+    "libra": {"name": "Libra", "code": "LIB", "dates": "Sep 23 - Oct 22", "line1": "9/23", "line2": "10/22"},
+    "scorpio": {"name": "Scorpio", "code": "SCO", "dates": "Oct 23 - Nov 21", "line1": "10/23", "line2": "11/21"},
+    "sagittarius": {"name": "Sagittarius", "code": "SAG", "dates": "Nov 22 - Dec 21", "line1": "11/22", "line2": "12/21"},
+    "capricorn": {"name": "Capricorn", "code": "CAP", "dates": "Dec 22 - Jan 19", "line1": "12/22", "line2": "1/19"},
+    "aquarius": {"name": "Aquarius", "code": "AQU", "dates": "Jan 20 - Feb 18", "line1": "1/20", "line2": "2/18"},
+    "pisces": {"name": "Pisces", "code": "PIS", "dates": "Feb 19 - Mar 20", "line1": "2/19", "line2": "3/20"},
+}
+
+# Zodiac glyphs, one 16x16 white-on-transparent PNG per sign, base64-encoded.
+# Tidbyt's built-in fonts can't render the unicode zodiac symbols (tested:
+# they come out garbled), so the glyphs are embedded as tiny images instead.
+# They were rasterized from the DejaVu Sans Bold zodiac characters and
+# thresholded to 1-bit -- see glyphs_preview.png for all 12 at a glance.
+GLYPHS = {
+    "aries": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mNgoBAwwhj/////DxdkZGTEphibGiZkCZggskJ0zehqGNEl8CrGooaJgRoAn5MJybOQajDOWCA21NEBUWGASzNVAnHUAGqlREoAAECdP/7RKR0mAAAAAElFTkSuQmCC",
+    "taurus": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWklEQVR42q1TQQ4AIAgC//9nO7m1aomWt1BZoALNcHcHAItHAJXmDVRIrnUZySlv6hcDI8kZp6RvblgILCtQc6kPksnfTKyEtXTeCCob+UXC8xQoH0vDH2n2A7mMe62YNc1YAAAAAElFTkSuQmCC",
+    "gemini": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAPUlEQVR42mNgoBAwMjAwMPz///8/WZoZGRmZYAxyNGOV+A8FxIozURoGowaMGgDPC8ipjdRkTHFmotQHDADJLhwQK5xSjAAAAABJRU5ErkJggg==",
+    "cancer": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAaElEQVR42rWTUQ6AMAhDecT7Xxl/xBAdDJ32D9Y2W2EiiyAWZmaPxMBWiQFGwhvXDsx6krllxI6Broao7XdWU4hkAK+j+dXQz6aEzLyaUitk72l3Yf6bQoc0WrLzdp1QqjXn7SeSr7ADCGtj5GsJawoAAAAASUVORK5CYII=",
+    "leo": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVR42qVTQQ7AIAijxP9/uV5mspjCgPUo1NqCZgWQZFRDlwgANlXlg/eZd56s1N0GyDL5bCpZ6ACd1E9dTuImq8SVQGjhVoky8b9L5IqUeo0uOM2KnM19jfa8+pmyTCZicrQbDrdf4vCNPsgAAAAASUVORK5CYII=",
+    "virgo": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVR42r1TQQ7AIAij/P/P3WUmhHSAmqwXg6mlVDUTIMmqjvBM6tZPgUgCAFWXAouUybnmC+mggxrDJ0EpR4u/5aANcdr9WECJ/TuCCvvoGmMWXgU02cOu7Szgk8PVX7Dbp/wAr7VMCBpVr/MAAAAASUVORK5CYII=",
+    "libra": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAVklEQVR42s2SMQ7AIAwDufz/z+nSSkE1EGAAj3DYiUUpp4U6dHf/gSBZ6z3mVctUGqjEkUmV3oPUne2WaJmi0h180HDXGNqC4zQzhod+4uqIANy9X0YPvkU394pQ6lUAAAAASUVORK5CYII=",
+    "scorpio": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAVklEQVR42u2TQQoAIAgEXf//ZzsZoktJQafmJqyThIoQzMykCWIDAMRmVmeBspc9mGuG5kAOr5rLBLvwVlA+qCFUueQLXgvYjbQFcb2deUynU5xsbmEA+PAsHzrb4JEAAAAASUVORK5CYII=",
+    "sagittarius": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAY0lEQVR42sWQSQ7AIAwDPfz/z+6llShbSDnUNxTNJBgFse3ZDKDoILbNF6h+lxM4JahhgJRgBr8Es7ZXcHdBK4lgSWIEAOzAnWB0xQoOS4zgVAehoP3zsz2SlFXbuxL5jv7IBacmU/lZhJSCAAAAAElFTkSuQmCC",
+    "capricorn": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAY0lEQVR42rVTQQ7AIAyiZP//srvMxHQ0FrNxaoxQWhT4AuPB7kyBABARkcmqLgXU5Sy6FZiEju3SQUbHBU+JE5ebVm5CN2Z7V2OBcsOu/WovPJl/rel0V7uw/8hLvBvXby/xBmgGW+7kPozDAAAAAElFTkSuQmCC",
+    "aquarius": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATUlEQVR42mNgGAWMyJz/////h0swMjKi85HVwPiM2DQTbTvUEIb/UIBsGLqB2NTQJ5CwuQYZsBAbiOhqcAYittDH5QKUQCTkbEL8kQwAjstfzL9pbkIAAAAASUVORK5CYII=",
+    "pisces": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42rVSSRIAIAgS/v9nuztlmObRBQU0mwx391s99rAKIl2xAznlZSqnYSog2WZ2hceLeADQuuC6LCqeOUD7ES0bM35l7goAxxxQfz32LJ5Nc6CzwtHoAAAAAElFTkSuQmCC",
+}
+
+# Rough metrics per font: (average chars per 38px line, line height in px
+# including the 1px line spacing). Used to estimate the wrapped height of
+# the horoscope so the scroller below can be sized to fit it all in.
+FONT_INFO = {
+    "tom-thumb": (8, 7),
+    "5x8": (8, 9),
+    "6x10": (6, 11),
+    "6x13": (6, 14),
+}
+
+# HTML entities that actually show up in the Daily News text, decoded to
+# plain ASCII so Tidbyt's bitmap fonts can render every character.
+ENTITIES = [
+    ("&#8217;", "'"),
+    ("&#8216;", "'"),
+    ("&#8220;", '"'),
+    ("&#8221;", '"'),
+    ("&#8211;", "-"),
+    ("&#8212;", "-"),
+    ("&#8230;", "..."),
+    ("&#038;", "&"),
+    ("&amp;", "&"),
+    ("&quot;", '"'),
+    ("&nbsp;", " "),
+    ("&rsquo;", "'"),
+    ("&lsquo;", "'"),
+    ("&ldquo;", '"'),
+    ("&rdquo;", '"'),
+    ("&ndash;", "-"),
+    ("&mdash;", "-"),
+    ("&hellip;", "..."),
+]
+
+def clean_text(raw):
+    text = raw
+    for old, new in ENTITIES:
+        text = text.replace(old, new)
+    text = text.replace("<p>", " ")
+    text = text.replace("</p>", " ")
+    text = text.replace("<br>", " ")
+    text = text.replace("<br/>", " ")
+    text = text.replace("<br />", " ")
+
+    # Collapse the runs of spaces/newlines the tag removal leaves behind.
+    words = text.split()
+    return " ".join(words)
+
+def get_horoscope(sign_name):
+    """Fetch today's post and pull out one sign's paragraph.
+
+    The post body is laid out as repeating blocks:
+        <div><h3>Aries</h3><p>March 21 - April 19</p><p>TEXT</p></div>
+    Returns the horoscope text, or None if anything goes wrong.
+    """
+    resp = http.get(HOROSCOPE_URL, ttl_seconds = CACHE_TTL)
+    if resp.status_code != 200:
+        return None
+
+    data = resp.json()
+    if len(data) == 0:
+        return None
+
+    content = data[0]["content"]["rendered"]
+
+    marker = "<h3>%s</h3>" % sign_name
+    parts = content.split(marker)
+    if len(parts) < 2:
+        return None
+
+    # Just this sign's <div> block, up to its closing tag.
+    section = parts[1].split("</div>")[0]
+
+    # Paragraphs inside the block: [0] = date range, [1] = the horoscope.
+    paras = section.split("</p>")
+    if len(paras) < 2:
+        return None
+
+    text = clean_text(paras[1])
+    if text == "":
+        return None
+    return text
+
+def build_scroller(text, font, target_ms):
+    """Scroll the whole horoscope through the 32px-high panel.
+
+    Tidbyt animations are capped at 15 seconds, and a built-in Marquee
+    moves 1px per frame -- a full daily horoscope (~550 chars) is far
+    too tall for that, so the end was silently cut off. This builds a
+    custom Animation instead: it estimates the wrapped text height from
+    the font metrics, then picks a step size so the entire text scrolls
+    through in about target_ms at a fixed 30ms frame delay.
+    """
+    cpl, line_h = FONT_INFO.get(font, (8, 9))
+    lines_est = int(len(text) / cpl * 1.08) + 2
+    text_h = lines_est * line_h
+
+    delay = 30
+    max_frames = target_ms // delay
+    step = (text_h + 40 + max_frames - 1) // max_frames
+    if step < 1:
+        step = 1
+
+    def frame_for(offset):
+        return render.Box(
+            width = 40,
+            height = 32,
+            color = "#000000",
+            child = render.Padding(
+                pad = (1, offset, 0, 0),
+                child = render.WrappedText(
+                    content = text,
+                    width = 38,
+                    font = font,
+                    color = "#FFFFFF",
+                    linespacing = 1,
+                ),
+            ),
+        )
+
+    frames = []
+
+    # Brief pause on the first lines before the scroll starts.
+    for _ in range(12):
+        frames.append(frame_for(0))
+    offset = 0
+    for offset in range(0, -text_h - 4, -step):
+        frames.append(frame_for(offset))
+
+    # ...and a longer pause once the last lines are on screen.
+    for _ in range(30):
+        frames.append(frame_for(offset))
+
+    return render.Animation(children = frames)
+
+def main(config):
+    sign_key = config.str("sign", "leo")
+    bg_color = config.str("bg_color", "#15803D")
+    target_ms = int(config.str("scroll_delay", "11000"))
+    text_font = config.str("font", "5x8")
+
+    sign = SIGNS.get(sign_key)
+    if sign == None:
+        sign = SIGNS["leo"]
+        sign_key = "leo"
+
+    text = get_horoscope(sign["name"])
+    if text == None:
+        text = "Could not load today's horoscope for %s. Check back later." % sign["name"]
+
+    # Left panel: the sign itself, always white, on YOUR chosen color.
+    # The glyph is an embedded white PNG (see GLYPHS above) with the
+    # sign's date range in white underneath it.
+    sign_panel = render.Box(
+        width = 24,
+        height = 32,
+        color = bg_color,
+        child = render.Column(
+            main_align = "center",
+            cross_align = "center",
+            children = [
+                render.Image(
+                    src = base64.decode(GLYPHS[sign_key]),
+                    width = 16,
+                    height = 16,
+                ),
+                render.Padding(
+                    pad = (0, 3, 0, 0),
+                    child = render.Text(
+                        content = sign["line1"],
+                        font = "tom-thumb",
+                        color = "#FFFFFF",
+                    ),
+                ),
+                render.Text(
+                    content = sign["line2"],
+                    font = "tom-thumb",
+                    color = "#FFFFFF",
+                ),
+            ],
+        ),
+    )
+
+    # Right panel: today's text, scrolling up so the whole thing --
+    # including the end -- is readable within Tidbyt's 15s cap.
+    text_panel = build_scroller(text, text_font, target_ms)
+
+    return render.Root(
+        delay = 30,
+        child = render.Row(
+            children = [sign_panel, text_panel],
+        ),
+    )
+
+def get_schema():
+    return schema.Schema(
+        version = "1",
+        fields = [
+            schema.Dropdown(
+                id = "sign",
+                name = "Zodiac Sign",
+                desc = "Which sign's daily horoscope to show.",
+                icon = "star",
+                default = "leo",
+                options = [
+                    schema.Option(display = "Aries (Mar 21 - Apr 19)", value = "aries"),
+                    schema.Option(display = "Taurus (Apr 20 - May 20)", value = "taurus"),
+                    schema.Option(display = "Gemini (May 21 - Jun 20)", value = "gemini"),
+                    schema.Option(display = "Cancer (Jun 21 - Jul 22)", value = "cancer"),
+                    schema.Option(display = "Leo (Jul 23 - Aug 22)", value = "leo"),
+                    schema.Option(display = "Virgo (Aug 23 - Sep 22)", value = "virgo"),
+                    schema.Option(display = "Libra (Sep 23 - Oct 22)", value = "libra"),
+                    schema.Option(display = "Scorpio (Oct 23 - Nov 21)", value = "scorpio"),
+                    schema.Option(display = "Sagittarius (Nov 22 - Dec 21)", value = "sagittarius"),
+                    schema.Option(display = "Capricorn (Dec 22 - Jan 19)", value = "capricorn"),
+                    schema.Option(display = "Aquarius (Jan 20 - Feb 18)", value = "aquarius"),
+                    schema.Option(display = "Pisces (Feb 19 - Mar 20)", value = "pisces"),
+                ],
+            ),
+            schema.Color(
+                id = "bg_color",
+                name = "Sign Background Color",
+                desc = "Background color behind your sign. The sign itself is always white.",
+                icon = "brush",
+                default = "#15803D",
+                palette = [
+                    "#15803D",  # green (default)
+                    "#7B2CBF",  # purple
+                    "#1D4ED8",  # blue
+                    "#0F766E",  # teal
+                    "#B45309",  # amber / gold-brown
+                    "#BE123C",  # crimson
+                    "#334155",  # slate
+                    "#000000",  # black
+                ],
+            ),
+            schema.Dropdown(
+                id = "font",
+                name = "Font",
+                desc = "Font for the horoscope text.",
+                icon = "font",
+                default = "5x8",
+                options = [
+                    schema.Option(display = "Classic (5x8)", value = "5x8"),
+                    schema.Option(display = "Tiny (tom-thumb)", value = "tom-thumb"),
+                    schema.Option(display = "Medium (6x10)", value = "6x10"),
+                    schema.Option(display = "Large (6x13)", value = "6x13"),
+                ],
+            ),
+            schema.Dropdown(
+                id = "scroll_delay",
+                name = "Scroll Speed",
+                desc = "How long the full horoscope takes to scroll through.",
+                icon = "gauge",
+                default = "11000",
+                options = [
+                    schema.Option(display = "Slow", value = "14000"),
+                    schema.Option(display = "Normal", value = "11000"),
+                    schema.Option(display = "Fast", value = "8000"),
+                ],
+            ),
+        ],
+    )
