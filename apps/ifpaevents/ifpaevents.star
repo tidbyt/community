@@ -10,13 +10,31 @@ load("http.star", "http")
 load("render.star", "render")
 load("schema.star", "schema")
 load("secret.star", "secret")
+load("time.star", "time")
 
+# The app's shared IFPA API key, encrypted for Tidbyt's servers. It only decrypts
+# there; when developing locally, set your own key in the app settings instead.
 API_KEY = """
-AV6+xWcExdMNUN6PYH+JotIsNKvKdvxNA5Efhe5DxwEfoTUjlS3lCzN/EwbIcxY2FmhuIBuf9d0oM8OFv54WMnQFWd50vQ6wT3kXCuGYwxCcicp2jtRvz7k3WeSnDlsVC5cOLDCTYEg6nU+/acQQvUwfsXC3Qd77EKrDAFi67BclFQTyyBA=
+AV6+xWcE4xLjY/trQeMvjONNAgvyskvkqA+t3Q4t34QxwhTG8d6V2ZbNoPF6TBDjR4+e/OaPLNBdbYvvfXEHo01QvJRhx/CnheVFJ/oSteVb6VtLOhG0yLxdGZW93qaR6kV4aSHVm/75EboCOC/U/imIPgPeVkT5f/7LEOWlnKE+x5wXPvk=
 """
 
+IFPA_CALENDAR_URL = "https://api.ifpapinball.com/v2/calendar/search"
 CACHE_TIME_IN_SECONDS = 3600
-DEFAULT_MAX_DISTANCE = 50
+DEFAULT_MAX_DISTANCE = "50"
+
+# Frames to wait before event rows start scrolling (40 x 50ms = 2 seconds).
+SCROLL_DELAY_FRAMES = 40
+
+WIDTH = 64
+MAX_EVENTS = 3
+
+FONT = "tom-thumb"
+HEADER_COLOR = "#ff0"
+LOCALITY_COLOR = "#c50"
+DATE_COLOR = "#ff0"
+CITY_COLOR = "#48f"
+NAME_COLOR = "#fff"
+MESSAGE_COLOR = "#aaa"
 
 # Default location is the old PAPA Headquarters in Carnegie, PA
 DEFAULT_LOCATION = json.encode({
@@ -28,70 +46,112 @@ DEFAULT_LOCATION = json.encode({
     "timezone": "America/New_York",
 })
 
-def main(config):
-    location_cfg = config.str("location", DEFAULT_LOCATION)
-    location = json.decode(location_cfg)
-    max_distance = config.str("max_distance", DEFAULT_MAX_DISTANCE)
+def get_api_key(config):
+    # A key set in the app settings wins over the shared one.
+    return config.str("ifpa_api_key", "").strip() or secret.decrypt(API_KEY) or ""
 
-    apiKey = secret.decrypt(API_KEY) or config.get("dev_api_key")
+def get_max_distance(config):
+    value = config.str("max_distance", DEFAULT_MAX_DISTANCE).strip()
+    if not value.isdigit() or int(value) == 0:
+        return DEFAULT_MAX_DISTANCE
+    return value
 
-    upcoming_events_url = "https://api.ifpapinball.com/v2/calendar/search?latitude=%s&longitude=%s&distance=%s&distance_type=Miles&api_key=%s" % (location["lat"], location["lng"], max_distance, apiKey)
-    upcoming_events_data = http.get(upcoming_events_url, ttl_seconds = CACHE_TIME_IN_SECONDS)
-    upcoming_events_breakout = []
-    upcoming_events = []
+def get_locality(location):
+    locality = location.get("locality")
+    if not locality:
+        description = location.get("description", "")
+        locality = description.split(",")[0] if description else "Nearby"
 
-    if upcoming_events_data.status_code != 200:
-        print("IFPA request failed with status %d" % upcoming_events_data.status_code)
-    else:
-        print("Cache hit!" if (upcoming_events_data.headers.get("Tidbyt-Cache-Status") == "HIT") else "Cache miss!")
+    # "IFPA " plus the locality has to fit on one line, with a character to spare
+    # (tom-thumb is 4px per character).
+    max_chars = WIDTH // 4 - 6
+    return locality[:max_chars].strip()
 
-    #if (len(upcoming_events_data.json()["calendar"]) > 0):
-    if (upcoming_events_data.json().get("calendar")):
-        for i in range(3):
-            upcoming_events_breakout.append(upcoming_events_data.json()["calendar"][i]["tournament_name"] + " in " + upcoming_events_data.json()["calendar"][i]["city"] + " on " + upcoming_events_data.json()["calendar"][i]["start_date"])
+def format_date(start_date):
+    if not start_date:
+        return "TBD"
+    return time.parse_time(start_date, format = "2006-01-02").format("Jan 2")
 
-        for event in upcoming_events_breakout:
-            upcoming_events.append(
-                render.Row(
-                    children = [
-                        render.Marquee(
-                            child = render.Text(event, font = "tom-thumb"),
-                            width = 64,
-                            offset_start = 32,
-                            offset_end = 32,
-                            align = "start",
-                        ),
-                    ],
-                ),
-            )
-    else:
-        upcoming_events.append(
-            render.Row(
-                children = [
-                    render.Marquee(
-                        child = render.Text("TILT! The API Key Is Missing!", font = "tom-thumb"),
-                        width = 64,
-                        offset_start = 32,
-                        offset_end = 32,
-                        align = "start",
-                    ),
-                ],
-            ),
-        )
+def fetch_events(location, max_distance, api_key):
+    """Returns (events, error). error is None, "rejected_key" or "unavailable"."""
+    url = "%s?latitude=%s&longitude=%s&distance=%s&distance_type=Miles&api_key=%s" % (
+        IFPA_CALENDAR_URL,
+        location["lat"],
+        location["lng"],
+        max_distance,
+        api_key,
+    )
+    response = http.get(url, ttl_seconds = CACHE_TIME_IN_SECONDS)
 
+    if response.status_code != 200:
+        print("IFPA request failed with status %d" % response.status_code)
+        return [], "unavailable"
+
+    print("Cache hit!" if response.headers.get("Tidbyt-Cache-Status") == "HIT" else "Cache miss!")
+
+    data = json.decode(response.body(), None)
+    if type(data) != "dict":
+        print("IFPA returned a response that is not JSON")
+        return [], "unavailable"
+
+    # IFPA answers a bad key with HTTP 200 and {"error": "API_KEY was not found"}.
+    error = data.get("error")
+    if error:
+        print("IFPA returned an error: %s" % error)
+        if "API_KEY" in str(error).upper():
+            return [], "rejected_key"
+        return [], "unavailable"
+
+    events = data.get("calendar") or []
+    return sorted(events, key = lambda e: e.get("start_date", "")), None
+
+def event_row(event):
+    name = event.get("tournament_name") or event.get("event_name") or "IFPA event"
+    city = event.get("city")
+
+    # Date (yellow), then city (blue), then tournament name (white).
+    parts = [render.Text(format_date(event.get("start_date")), font = FONT, color = DATE_COLOR)]
+    if city:
+        parts.append(render.Text(" %s" % city, font = FONT, color = CITY_COLOR))
+    parts.append(render.Text(" %s" % name, font = FONT, color = NAME_COLOR))
+
+    return render.Marquee(
+        width = WIDTH,
+        # Start with the date on screen, so the first frame (and the app's preview) shows it.
+        offset_start = 0,
+        offset_end = 32,
+        # Hold still before scrolling, so the date can be read first.
+        delay = SCROLL_DELAY_FRAMES,
+        align = "start",
+        child = render.Row(children = parts),
+    )
+
+def message_rows(text):
+    return [
+        render.WrappedText(
+            content = text,
+            font = FONT,
+            color = MESSAGE_COLOR,
+            width = WIDTH,
+            align = "center",
+        ),
+    ]
+
+def layout(locality, rows):
     return render.Root(
         child = render.Column(
+            expanded = True,
             children = [
                 render.Row(
-                    children = [
-                        render.Text("IFPA", font = "tom-thumb", color = "#ff0"),
-                        render.Text(" %s " % location["locality"], font = "tom-thumb", color = "#c50"),
-                    ],
                     main_align = "center",
                     expanded = True,
+                    children = [
+                        render.Text("IFPA", font = FONT, color = HEADER_COLOR),
+                        render.Text(" %s" % locality, font = FONT, color = LOCALITY_COLOR),
+                    ],
                 ),
                 render.Column(
-                    children = upcoming_events,
+                    children = rows,
                     expanded = True,
                     main_align = "space_evenly",
                     cross_align = "center",
@@ -100,21 +160,51 @@ def main(config):
         ),
     )
 
+def main(config):
+    location = json.decode(config.str("location", DEFAULT_LOCATION))
+    locality = get_locality(location)
+    max_distance = get_max_distance(config)
+    api_key = get_api_key(config)
+
+    if not api_key:
+        return layout(locality, message_rows("Add your IFPA API key in the app settings"))
+
+    events, error = fetch_events(location, max_distance, api_key)
+
+    if error == "rejected_key":
+        return layout(locality, message_rows("IFPA did not accept the API key"))
+
+    if error == "unavailable":
+        # IFPA is down or unreachable: skip this cycle instead of showing an error.
+        return []
+
+    if not events:
+        return layout(locality, message_rows("No events within %s miles" % max_distance))
+
+    return layout(locality, [event_row(event) for event in events[:MAX_EVENTS]])
+
 def get_schema():
     return schema.Schema(
         version = "1",
         fields = [
-            schema.Text(
-                id = "max_distance",
-                name = "Max Distance",
-                desc = "The maximum number of miles away you want to monitor",
-                icon = "user",
-            ),
             schema.Location(
                 id = "location",
                 name = "Location",
-                desc = "Monitor new machines from this location",
+                desc = "Show IFPA events near this location",
                 icon = "locationDot",
+            ),
+            schema.Text(
+                id = "max_distance",
+                name = "Max Distance",
+                desc = "How far away to look for events, in miles (default 50)",
+                icon = "rulerHorizontal",
+                default = DEFAULT_MAX_DISTANCE,
+            ),
+            schema.Text(
+                id = "ifpa_api_key",
+                name = "IFPA API Key (optional)",
+                desc = "Your own IFPA API key, if you have one; the app works without it",
+                icon = "key",
             ),
         ],
     )
