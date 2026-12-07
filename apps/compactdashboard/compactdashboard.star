@@ -1,6 +1,5 @@
 load("http.star", "http")
 load("math.star", "math")
-load("random.star", "random")
 load("render.star", "render")
 load("schema.star", "schema")
 load("time.star", "time")
@@ -89,6 +88,28 @@ def _rect(x, y, w, h, color):
         child = render.Box(width = x1 - x0, height = y1 - y0, color = color),
     )
 
+# Small seeded pseudo-random generator for the decorative particle
+# layouts (rain, snow, star twinkles), so the output is a pure function
+# of the seed and needs no randomness module. A classic 31-bit linear
+# congruential generator; its state is a one-element list so helpers can
+# advance it. render_dashboard() seeds it from the clock (a new layout
+# each minute); test renders pass a fixed seed so their output is stable.
+RNG_MULT = 1103515245
+RNG_INC = 12345
+RNG_MOD = 2147483648  # 2^31
+
+def _rng(seed):
+    rng = [seed % RNG_MOD]
+    for _ in range(4):  # warm up so nearby seeds diverge
+        _rand(rng, 0, 1)
+    return rng
+
+# An integer in [lo, hi], from the state's high bits (the low bits of an
+# LCG cycle quickly).
+def _rand(rng, lo, hi):
+    rng[0] = (rng[0] * RNG_MULT + RNG_INC) % RNG_MOD
+    return lo + (rng[0] // 65536) % (hi - lo + 1)
+
 def _frame(bg, parts):
     children = [render.Box(width = HEADER_WIDTH, height = HEADER_HEIGHT, color = bg)]
     for p in parts:
@@ -140,14 +161,14 @@ RAIN_CYCLE = 10
 RAIN_SLOT = 4
 RAIN_JITTER = 2
 
-def _rain_layout():
+def _rain_layout(rng):
     return [
-        (slot * RAIN_SLOT + random.number(0, RAIN_JITTER), random.number(0, RAIN_CYCLE - 1))
+        (slot * RAIN_SLOT + _rand(rng, 0, RAIN_JITTER), _rand(rng, 0, RAIN_CYCLE - 1))
         for slot in range(HEADER_WIDTH // RAIN_SLOT)
     ]
 
-def _rain_frames(s):
-    layout = _rain_layout()
+def _rain_frames(s, rng):
+    layout = _rain_layout(rng)
     frames = []
     for f in range(RAIN_CYCLE):
         parts = []
@@ -169,14 +190,14 @@ SNOW_SLOTS = 13
 SNOW_JITTER = 2
 SNOW_SWAY = [0, 1, 0, -1]
 
-def _snow_layout():
+def _snow_layout(rng):
     return [
-        (slot * SNOW_SLOT + random.number(0, SNOW_JITTER), random.number(0, SNOW_CYCLE - 1))
+        (slot * SNOW_SLOT + _rand(rng, 0, SNOW_JITTER), _rand(rng, 0, SNOW_CYCLE - 1))
         for slot in range(SNOW_SLOTS)
     ]
 
-def _snow_frames(s):
-    layout = _snow_layout()
+def _snow_frames(s, rng):
+    layout = _snow_layout(rng)
     frames = []
     for f in range(SNOW_CYCLE):
         parts = []
@@ -227,14 +248,14 @@ STAR_FADE = ["#442", "#663", "#aa4", "#ee6", "#ee6", "#aa4", "#663", "#442"]
 MOON_CLEAR_X = SUN_X - 3
 MOON_CLEAR_W = 7
 
-def _star_layout():
+def _star_layout(rng):
     twinkles = []
     for i in range(STAR_TWINKLES):
-        start = i * STAR_LOOP // STAR_TWINKLES + random.number(0, 1)
-        x = random.number(0, HEADER_WIDTH - MOON_CLEAR_W - 1)
+        start = i * STAR_LOOP // STAR_TWINKLES + _rand(rng, 0, 1)
+        x = _rand(rng, 0, HEADER_WIDTH - MOON_CLEAR_W - 1)
         if x >= MOON_CLEAR_X:
             x += MOON_CLEAR_W
-        twinkles.append((start, x, random.number(0, HEADER_HEIGHT - 1)))
+        twinkles.append((start, x, _rand(rng, 0, HEADER_HEIGHT - 1)))
     return twinkles
 
 def _moon_parts(s, shape):
@@ -246,10 +267,10 @@ def _moon_parts(s, shape):
                 parts.append(_rect(SUN_X + col - 1, SUN_Y + row - 1, 1, 1, color))
     return parts
 
-def _star_frames(s, moon_phase):
+def _star_frames(s, moon_phase, rng):
     shape = moon_shape(moon_phase)
     moon = _moon_parts(s, shape) if shape else []
-    twinkles = _star_layout()
+    twinkles = _star_layout(rng)
     frames = []
     for f in range(STAR_LOOP):
         parts = []
@@ -266,18 +287,20 @@ def _star_frames(s, moon_phase):
     return frames
 
 # `moon_phase` (0-1) only affects the night_clear scene
-def sky_animation(scene, moon_phase = MOON_FULL):
+# `seed` picks the particle layout for rain, snow and stars
+def sky_animation(scene, moon_phase = MOON_FULL, seed = 0):
     s = SKY[scene]
+    rng = _rng(seed)
     if scene == "day_clear":
         frames = _sun_frames(s)
     elif scene.endswith("_clouds"):
         frames = _cloud_frames(s)
     elif scene.endswith("_rain"):
-        frames = _rain_frames(s)
+        frames = _rain_frames(s, rng)
     elif scene.endswith("_snow"):
-        frames = _snow_frames(s)
+        frames = _snow_frames(s, rng)
     else:
-        frames = _star_frames(s, moon_phase)
+        frames = _star_frames(s, moon_phase, rng)
     return render.Animation(children = frames)
 
 # 1px vertical spacer between the rows of each forecast column
@@ -390,9 +413,12 @@ def main(config):
 # `now` overrides the clock, defaults to the current time
 # `scene` overrides the header sky, defaults to current weather_code and is_day
 # `moon` overrides today's moon phase (0-1); defaults to forecast's first daily moon_phase
-def render_dashboard(weather, now = None, scene = None, moon = None):
+# `seed` fixes the sky's particle layout; defaults to the current minute
+def render_dashboard(weather, now = None, scene = None, moon = None, seed = None):
     tz = weather["timezone"]
     local = (now or time.now()).in_location(tz)
+    if seed == None:
+        seed = local.unix // 60
     current = weather["current"]
     temp = temp_str(current["temperature_2m"])
     if scene == None:
@@ -413,7 +439,7 @@ def render_dashboard(weather, now = None, scene = None, moon = None):
             children = [
                 render.Stack(
                     children = [
-                        sky_animation(scene, moon),
+                        sky_animation(scene, moon, seed),
                         render.Padding(pad = (0, 1, 0, 0), child = top_row(local, temp, SKY[scene].fg)),
                     ],
                 ),
