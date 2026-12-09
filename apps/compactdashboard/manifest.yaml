@@ -1,0 +1,8 @@
+---
+id: compact-dashboard
+name: Compact Dashboard
+summary: Clock + ECMWF forecast
+desc: A compact display containing the current date, time, temperature, weather visualization, as well as a 5 day highs, lows, and precipitation forecast powered by ECMWF via Open-Meteo. Configurable by US zip code.
+author: Hanlong-Chen
+fileName: compactdashboard.star
+packageName: compactdashboard
