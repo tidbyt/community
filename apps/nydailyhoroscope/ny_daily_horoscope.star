@@ -1,12 +1,12 @@
 """
-Applet: NY Horoscope
-Summary: NY Daily News horoscopes
+Applet: Daily Horoscope
+Summary: Your daily horoscope on your Tidbyt
 Description: Shows the daily horoscope for the zodiac sign you pick, with
-    the sign's glyph in white on a background color you choose and a font
-    picker for the text. Horoscope text is fetched live each day from the
-    New York Daily News horoscope column (WordPress API, Horoscopes
-    category).
-Author: gomipanda666
+    the sign in white on a background color you choose. Horoscope text is
+    fetched live each day from the New York Daily News horoscope column
+    (WordPress API, Horoscopes category) -- see README.md for why this
+    source is used and how to swap it.
+Author: gomipanda + Arya
 """
 
 load("encoding/base64.star", "base64")
@@ -150,22 +150,57 @@ def get_horoscope(sign_name):
         return None
     return text
 
+# Pixel advance per character for each font. Tidbyt's bitmap fonts are
+# fixed-width, so a line of N characters is N * advance - 1 px wide.
+FONT_ADVANCE = {
+    "tom-thumb": 4,
+    "5x8": 5,
+    "6x10": 6,
+    "6x13": 6,
+}
+
+def wrap_lines(text, font):
+    """Wrap the text into lines myself instead of trusting WrappedText.
+
+    Greedy word wrap at the panel's character capacity. Because the app
+    wraps the text, it knows the EXACT number of lines -- the scroller
+    below sizes itself from that count, so the end of the horoscope can
+    never be cut off by a bad height estimate (the old estimator
+    undercounted lines whenever a text had many long words, and that
+    sign's ending silently never scrolled into view).
+    """
+    cpl = FONT_INFO.get(font, (8, 9))[0]
+    lines = []
+    cur = ""
+    for word in text.split(" "):
+        if cur == "":
+            cur = word
+        elif len(cur) + 1 + len(word) <= cpl:
+            cur = cur + " " + word
+        else:
+            lines.append(cur)
+            cur = word
+    if cur != "":
+        lines.append(cur)
+    return lines
+
 def build_scroller(text, font, target_ms):
     """Scroll the whole horoscope through the 32px-high panel.
 
     Tidbyt animations are capped at 15 seconds, and a built-in Marquee
     moves 1px per frame -- a full daily horoscope (~550 chars) is far
     too tall for that, so the end was silently cut off. This builds a
-    custom Animation instead: it estimates the wrapped text height from
-    the font metrics, then spreads the scroll evenly over the full
-    target duration (at most the 15s cap) -- a long horoscope scrolls
-    faster, a short one slower, and the last lines land right at the
-    end of the window either way. Frame delay is a fixed 30ms; offsets
-    are interpolated so the motion stays smooth at any text length.
+    custom Animation instead: the text is pre-wrapped into lines (see
+    wrap_lines), so its height is known exactly, and the scroll is
+    spread evenly over the full target duration (at most the 15s cap)
+    -- a long horoscope scrolls faster, a short one slower, and the
+    last line lands at the bottom of the panel right as the window
+    runs out. Frame delay is a fixed 30ms; offsets are interpolated
+    so the motion stays smooth at any text length.
     """
-    cpl, line_h = FONT_INFO.get(font, (8, 9))
-    lines_est = int(len(text) / cpl * 1.08) + 2
-    text_h = lines_est * line_h
+    _, line_h = FONT_INFO.get(font, (8, 9))
+    lines = wrap_lines(text, font)
+    text_h = len(lines) * line_h
 
     delay = 30
     total_frames = target_ms // delay
@@ -176,7 +211,27 @@ def build_scroller(text, font, target_ms):
     scroll_frames = total_frames - start_pause - end_pause
     if scroll_frames < 10:
         scroll_frames = 10
-    distance = text_h + 4
+
+    # Scroll just far enough that the last line sits at the bottom of
+    # the 32px panel -- no further, no shorter.
+    distance = text_h - 32
+    if distance < 0:
+        distance = 0
+
+    text_col = render.Column(
+        children = [
+            render.Box(
+                width = 44,
+                height = line_h,
+                child = render.Text(
+                    content = line,
+                    font = font,
+                    color = "#FFFFFF",
+                ),
+            )
+            for line in lines
+        ],
+    )
 
     def frame_for(offset):
         return render.Box(
@@ -185,13 +240,7 @@ def build_scroller(text, font, target_ms):
             color = "#000000",
             child = render.Padding(
                 pad = (1, offset, 0, 0),
-                child = render.WrappedText(
-                    content = text,
-                    width = 44,
-                    font = font,
-                    color = "#FFFFFF",
-                    linespacing = 1,
-                ),
+                child = text_col,
             ),
         )
 
