@@ -157,18 +157,26 @@ def build_scroller(text, font, target_ms):
     moves 1px per frame -- a full daily horoscope (~550 chars) is far
     too tall for that, so the end was silently cut off. This builds a
     custom Animation instead: it estimates the wrapped text height from
-    the font metrics, then picks a step size so the entire text scrolls
-    through in about target_ms at a fixed 30ms frame delay.
+    the font metrics, then spreads the scroll evenly over the full
+    target duration (at most the 15s cap) -- a long horoscope scrolls
+    faster, a short one slower, and the last lines land right at the
+    end of the window either way. Frame delay is a fixed 30ms; offsets
+    are interpolated so the motion stays smooth at any text length.
     """
     cpl, line_h = FONT_INFO.get(font, (8, 9))
     lines_est = int(len(text) / cpl * 1.08) + 2
     text_h = lines_est * line_h
 
     delay = 30
-    max_frames = target_ms // delay
-    step = (text_h + 40 + max_frames - 1) // max_frames
-    if step < 1:
-        step = 1
+    total_frames = target_ms // delay
+    if total_frames > 500:
+        total_frames = 500
+    start_pause = 12
+    end_pause = 30
+    scroll_frames = total_frames - start_pause - end_pause
+    if scroll_frames < 10:
+        scroll_frames = 10
+    distance = text_h + 4
 
     def frame_for(offset):
         return render.Box(
@@ -190,15 +198,19 @@ def build_scroller(text, font, target_ms):
     frames = []
 
     # Brief pause on the first lines before the scroll starts.
-    for _ in range(12):
+    for _ in range(start_pause):
         frames.append(frame_for(0))
-    offset = 0
-    for offset in range(0, -text_h - 4, -step):
+
+    # Evenly interpolated offsets: frame i sits at distance * i /
+    # (scroll_frames - 1), so the scroll always ends exactly on the
+    # last lines as the window runs out, whatever the text length.
+    for i in range(scroll_frames):
+        offset = -(distance * i // (scroll_frames - 1))
         frames.append(frame_for(offset))
 
     # ...and a longer pause once the last lines are on screen.
-    for _ in range(30):
-        frames.append(frame_for(offset))
+    for _ in range(end_pause):
+        frames.append(frame_for(-distance))
 
     return render.Animation(children = frames)
 
