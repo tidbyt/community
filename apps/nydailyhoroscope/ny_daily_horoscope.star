@@ -54,28 +54,28 @@ SIGNS = {
 # They were rasterized from the DejaVu Sans Bold zodiac characters and
 # thresholded to 1-bit -- see glyphs_preview.png for all 12 at a glance.
 GLYPHS = {
-    "aries": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mNgoBAwwhj/////DxdkZGTEphibGiZkCZggskJ0zehqGNEl8CrGooaJgRoAn5MJybOQajDOWCA21NEBUWGASzNVAnHUAGqlREoAAECdP/7RKR0mAAAAAElFTkSuQmCC",
-    "taurus": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWklEQVR42q1TQQ4AIAgC//9nO7m1aomWt1BZoALNcHcHAItHAJXmDVRIrnUZySlv6hcDI8kZp6RvblgILCtQc6kPksnfTKyEtXTeCCob+UXC8xQoH0vDH2n2A7mMe62YNc1YAAAAAElFTkSuQmCC",
-    "gemini": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAPUlEQVR42mNgoBAwMjAwMPz///8/WZoZGRmZYAxyNGOV+A8FxIozURoGowaMGgDPC8ipjdRkTHFmotQHDADJLhwQK5xSjAAAAABJRU5ErkJggg==",
-    "cancer": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAaElEQVR42rWTUQ6AMAhDecT7Xxl/xBAdDJ32D9Y2W2EiiyAWZmaPxMBWiQFGwhvXDsx6krllxI6Broao7XdWU4hkAK+j+dXQz6aEzLyaUitk72l3Yf6bQoc0WrLzdp1QqjXn7SeSr7ADCGtj5GsJawoAAAAASUVORK5CYII=",
-    "leo": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVR42qVTQQ7AIAijxP9/uV5mspjCgPUo1NqCZgWQZFRDlwgANlXlg/eZd56s1N0GyDL5bCpZ6ACd1E9dTuImq8SVQGjhVoky8b9L5IqUeo0uOM2KnM19jfa8+pmyTCZicrQbDrdf4vCNPsgAAAAASUVORK5CYII=",
-    "virgo": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVR42r1TQQ7AIAij/P/P3WUmhHSAmqwXg6mlVDUTIMmqjvBM6tZPgUgCAFWXAouUybnmC+mggxrDJ0EpR4u/5aANcdr9WECJ/TuCCvvoGmMWXgU02cOu7Szgk8PVX7Dbp/wAr7VMCBpVr/MAAAAASUVORK5CYII=",
-    "libra": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAVklEQVR42s2SMQ7AIAwDufz/z+nSSkE1EGAAj3DYiUUpp4U6dHf/gSBZ6z3mVctUGqjEkUmV3oPUne2WaJmi0h180HDXGNqC4zQzhod+4uqIANy9X0YPvkU394pQ6lUAAAAASUVORK5CYII=",
-    "scorpio": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAVklEQVR42u2TQQoAIAgEXf//ZzsZoktJQafmJqyThIoQzMykCWIDAMRmVmeBspc9mGuG5kAOr5rLBLvwVlA+qCFUueQLXgvYjbQFcb2deUynU5xsbmEA+PAsHzrb4JEAAAAASUVORK5CYII=",
-    "sagittarius": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAY0lEQVR42sWQSQ7AIAwDPfz/z+6llShbSDnUNxTNJBgFse3ZDKDoILbNF6h+lxM4JahhgJRgBr8Es7ZXcHdBK4lgSWIEAOzAnWB0xQoOS4zgVAehoP3zsz2SlFXbuxL5jv7IBacmU/lZhJSCAAAAAElFTkSuQmCC",
-    "capricorn": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAY0lEQVR42rVTQQ7AIAyiZP//srvMxHQ0FrNxaoxQWhT4AuPB7kyBABARkcmqLgXU5Sy6FZiEju3SQUbHBU+JE5ebVm5CN2Z7V2OBcsOu/WovPJl/rel0V7uw/8hLvBvXby/xBmgGW+7kPozDAAAAAElFTkSuQmCC",
-    "aquarius": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATUlEQVR42mNgGAWMyJz/////h0swMjKi85HVwPiM2DQTbTvUEIb/UIBsGLqB2NTQJ5CwuQYZsBAbiOhqcAYittDH5QKUQCTkbEL8kQwAjstfzL9pbkIAAAAASUVORK5CYII=",
-    "pisces": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42rVSSRIAIAgS/v9nuztlmObRBQU0mwx391s99rAKIl2xAznlZSqnYSog2WZ2hceLeADQuuC6LCqeOUD7ES0bM35l7goAxxxQfz32LJ5Nc6CzwtHoAAAAAElFTkSuQmCC",
+    "aries": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPElEQVR4nGNgIBf8////P9FyMAF0if9oAKsJhNhM+JzByMjISIx3GDCcgARw2oALkKwBK8AXxAPkJHwAAH9bP88/PR1TAAAAAElFTkSuQmCC",
+    "taurus": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPUlEQVR4nGNgoBv4////f1ziuOSwakIXYySkgZGREUUNEz5JgoAYJzGhKyAEKNeA7ASsgYBPAwMDGQGBDgD2OyvrB/0FMQAAAABJRU5ErkJggg==",
+    "gemini": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAANElEQVR4nGNgoDVghDH+////H69CRkZGDEF0TdgMYSLVScNBA0pQ4Qpa5CBlxKcQlyaSAAAVixQGfIEBSwAAAABJRU5ErkJggg==",
+    "cancer": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAASUlEQVR4nK2QSQoAIAwDHf//53hRkTa4gLm1TEjaUh7FOkiShYC0HLC6tjEROBoitDPgIIBosnfcJNZj16BpcL3dx1Kv5+7f1QCOKD/Y3bjxQQAAAABJRU5ErkJggg==",
+    "leo": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAQ0lEQVR4nK2RwQoAIAhDW/T/v/w61UEGarSbsMd0jvFLAE/mFIyGOM9yrAMqe18AQJKqoD3UgctBJ6ktl5C21Hqg0wYruTfd7tugkAAAAABJRU5ErkJggg==",
+    "virgo": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAR0lEQVR4nKWPwQ4AMARDdf//z91lEjMTtp6IPkWkKWhBkqEBgO1HZgAAv+gAIpBLKXCDS0DppJbso/b+LcEPnpPKS9T4nToBVz4z7i0zsd8AAAAASUVORK5CYII=",
+    "libra": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPUlEQVR4nGNgoDVgRBf4////fxQFjIwYanAqRuczMDAwMBFyAromghrQncSIzRSYIpL8g9NGbCYR47RBBACY4RwAiQBw9gAAAABJRU5ErkJggg==",
+    "scorpio": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPElEQVR4nGNgIAf8////P4zGxkYGTMiaGBkZGdHZODUQC+AakE3EZTplNgwRDYyMjIzI8UK0qbgikSgAAI9cK/mVdZCGAAAAAElFTkSuQmCC",
+    "sagittarius": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAQ0lEQVR4nJ1PMRIAIAiC/v9nWmow9dTYBEQEhmAmSJIxkgSA1U2+AekCD7qBrtZb0RHVbMhQzCpU5vDp1oVW51HiLza+wTvYwdNW2AAAAABJRU5ErkJggg==",
+    "capricorn": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAMElEQVR4nGNgoBv4////fxgNY2MDTFSxBR/AaQMuzXidhOwvQjYPoA1YFRKtmBgAALt5M9VzEjmYAAAAAElFTkSuQmCC",
+    "aquarius": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAJUlEQVR4nGNgGDrg/////7GJMxJSAFfIyAhXi6IYF3soOmngAAC0Hifj3xHKhAAAAABJRU5ErkJggg==",
+    "pisces": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPUlEQVR4nL2QMQ4AIAwCD///Z9xNq+ggI1xTAnyVbSdeG27hCqoOxk09ACXvJanL3itFqlZavdHBcOieagI2tjfYWHY7KgAAAABJRU5ErkJggg==",
 }
 
 # Rough metrics per font: (average chars per 38px line, line height in px
 # including the 1px line spacing). Used to estimate the wrapped height of
 # the horoscope so the scroller below can be sized to fit it all in.
 FONT_INFO = {
-    "tom-thumb": (8, 7),
+    "tom-thumb": (11, 7),
     "5x8": (8, 9),
-    "6x10": (6, 11),
-    "6x13": (6, 14),
+    "6x10": (7, 11),
+    "6x13": (7, 14),
 }
 
 # HTML entities that actually show up in the Daily News text, decoded to
@@ -172,14 +172,14 @@ def build_scroller(text, font, target_ms):
 
     def frame_for(offset):
         return render.Box(
-            width = 40,
+            width = 46,
             height = 32,
             color = "#000000",
             child = render.Padding(
                 pad = (1, offset, 0, 0),
                 child = render.WrappedText(
                     content = text,
-                    width = 38,
+                    width = 44,
                     font = font,
                     color = "#FFFFFF",
                     linespacing = 1,
@@ -202,6 +202,33 @@ def build_scroller(text, font, target_ms):
 
     return render.Animation(children = frames)
 
+def break_long_words(text, maxchars):
+    """Hyphen-break any word longer than maxchars.
+
+    WrappedText wraps on spaces but never breaks a word, so a word wider
+    than the text panel (e.g. "disappointing", "consideration") is clipped
+    at the panel edge. Splitting long words into hyphenated chunks no
+    wider than a line keeps every letter on screen.
+    """
+    out = []
+    for word in text.split(" "):
+        if len(word) <= maxchars:
+            out.append(word)
+            continue
+        rest = word
+        pieces = []
+
+        # Break off chunks of maxchars-1 letters plus a hyphen. Trailing
+        # punctuation rides with the final chunk.
+        for _ in range(20):
+            if len(rest) <= maxchars:
+                pieces.append(rest)
+                break
+            pieces.append(rest[:maxchars - 1] + "-")
+            rest = rest[maxchars - 1:]
+        out.append(" ".join(pieces))
+    return " ".join(out)
+
 def main(config):
     sign_key = config.str("sign", "leo")
     bg_color = config.str("bg_color", "#15803D")
@@ -216,12 +243,13 @@ def main(config):
     text = get_horoscope(sign["name"])
     if text == None:
         text = "Could not load today's horoscope for %s. Check back later." % sign["name"]
+    text = break_long_words(text, FONT_INFO.get(text_font, (8, 9))[0])
 
     # Left panel: the sign itself, always white, on YOUR chosen color.
     # The glyph is an embedded white PNG (see GLYPHS above) with the
     # sign's date range in white underneath it.
     sign_panel = render.Box(
-        width = 24,
+        width = 18,
         height = 32,
         color = bg_color,
         child = render.Column(
@@ -230,8 +258,8 @@ def main(config):
             children = [
                 render.Image(
                     src = base64.decode(GLYPHS[sign_key]),
-                    width = 16,
-                    height = 16,
+                    width = 12,
+                    height = 12,
                 ),
                 render.Padding(
                     pad = (0, 3, 0, 0),
