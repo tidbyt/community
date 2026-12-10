@@ -111,6 +111,16 @@ def header_status(g):
         return start_time_local(g)
     return "LIVE"
 
+def tight_text(text):
+    # tom-thumb with 1px squeezed out between characters, so a record
+    # fits beside the abbreviation without crowding — and, unlike a
+    # fixed-size Box, it never rescales (and clips) the glyphs.
+    parts = []
+    for i, ch in enumerate(text.elems()):
+        pad = (0, 0, -1, 0) if i < len(text) - 1 else (0, 0, 0, 0)
+        parts.append(render.Padding(pad = pad, child = render.Text(content = ch, font = "tom-thumb", color = "#FFFFFF")))
+    return render.Row(children = parts)
+
 def team_row(info, is_final, record = ""):
     code = info["code"]
     display = DISPLAY_CODE.get(code, code)
@@ -138,11 +148,7 @@ def team_row(info, is_final, record = ""):
             expanded = True,
             children = [render.Padding(
                 pad = (0, 3, 2, 0),
-                child = render.Box(
-                    width = len(record) * 4,
-                    height = 5,
-                    child = render.Text(content = record, font = "tom-thumb", color = "#FFFFFF"),
-                ),
+                child = tight_text(record),
             )],
         ))
     return render.Stack(children = children)
