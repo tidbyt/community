@@ -7,12 +7,16 @@ yellow.
 
 ## What it shows
 
-- **Before 15:00 (Swedish time, 9am Eastern):** the most recent game
-  day's finals.
-- **From 15:00 on:** the next game day as previews — start time
-  (Swedish local time) in the header, plus each team's record. As
-  games end, they flip to finals with the winner highlighted in
-  yellow, marked F/OT or F/SO when a game goes past regulation.
+- **Until four hours before the next game day's first game:** the
+  most recent game day's finals.
+- **From four hours before the first game on:** the next game day as
+  previews — start time (Swedish local time) in the header, plus each
+  team's record. As games end, they flip to finals with the winner
+  highlighted in yellow, marked F/OT or F/SO when a game goes past
+  regulation. Because the switch is anchored to the games, it lands
+  at a sensible local time wherever the board's owner is: 9am Eastern
+  for a 19:00 Swedish start, mid-afternoon in Sweden, and earlier on
+  matinee days.
 
 Every game in the day's slate is shown inside the app's ~15 second
 window: each game gets the configured rotation time, and on big slates

@@ -4,10 +4,13 @@ Summary: SHL final scores and game previews
 Description: Swedish Hockey League scores in the style of the NHL/ECHL
     scores boards: the SHL wordmark in the header, one team-color band
     per team with its crest and abbreviation, the winner in yellow.
-    Mornings (Swedish time) show the most recent finals; from 15:00
-    Swedish time (9am Eastern) on, the next game day appears as
-    previews with start times and team records (and each flips to its
-    final as it ends). Data from
+    The most recent finals show until four hours before the next game
+    day's first game; from then on, that game day appears as previews
+    with start times and team records (and each game flips to its
+    final as it ends). Anchoring the switch to the games themselves
+    means it lands at a sensible local time wherever the board's
+    owner is — 9am Eastern for a 19:00 Swedish start, mid-afternoon
+    in Sweden, and earlier on matinee days. Data from
     shl.se's public API (last/next game day, plus the statistics
     standings table for the records); crests are the league's own,
     embedded at 16x16, and the header wordmark is the league's logo.
@@ -208,19 +211,30 @@ def main(config):
     focus = config.str("focus", "all")
     rotation = int(config.str("rotation", "5"))
     now = time.now().in_location("Europe/Stockholm")
-    today = now.format("2006-01-02")
 
     last_day = fetch_day("last-game-day")
     next_day = fetch_day("next-game-day")
     records = fetch_records()
 
     slate = []
-    if next_day and next_day["date"] == today and now.hour >= 15:
-        slate = next_day["games"]
-    elif last_day:
-        slate = last_day["games"]
-    elif next_day:
-        slate = next_day["games"]
+    if next_day and next_day["games"]:
+        first_start = None
+        for g in next_day["games"]:
+            u = time.parse_time(g["startDateTime"]).unix
+            if first_start == None or u < first_start:
+                first_start = u
+
+        # Previews open four hours before the day's first game. The
+        # switch follows the games rather than a fixed clock time, so
+        # it lands at a sensible local time wherever the board's owner
+        # is (and matinee days get their previews earlier too).
+        if first_start != None and now.unix >= first_start - 4 * 3600:
+            slate = next_day["games"]
+    if not slate:
+        if last_day:
+            slate = last_day["games"]
+        elif next_day:
+            slate = next_day["games"]
 
     if focus != "all":
         focused = [g for g in slate if g["homeTeamInfo"]["code"] == focus or g["awayTeamInfo"]["code"] == focus]
