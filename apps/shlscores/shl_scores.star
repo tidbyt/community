@@ -137,9 +137,9 @@ def team_row(info, is_final, record = ""):
             main_align = "end",
             expanded = True,
             children = [render.Padding(
-                pad = (0, 1, 2, 0),
+                pad = (0, 3, 2, 0),
                 child = render.Box(
-                    width = 34,
+                    width = len(record) * 4,
                     height = 5,
                     child = render.Text(content = record, font = "tom-thumb", color = "#FFFFFF"),
                 ),
