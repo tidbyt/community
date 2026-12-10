@@ -7,11 +7,12 @@ yellow.
 
 ## What it shows
 
-- **Before noon (Swedish time):** the most recent game day's finals.
-- **From noon on:** the next game day as previews — start time (Swedish
-  local time) in the header. As games end, they flip to finals with the
-  winner highlighted in yellow, marked F/OT or F/SO when a game goes
-  past regulation.
+- **Before 15:00 (Swedish time, 9am Eastern):** the most recent game
+  day's finals.
+- **From 15:00 on:** the next game day as previews — start time
+  (Swedish local time) in the header, plus each team's record. As
+  games end, they flip to finals with the winner highlighted in
+  yellow, marked F/OT or F/SO when a game goes past regulation.
 
 Every game in the day's slate is shown inside the app's ~15 second
 window: each game gets the configured rotation time, and on big slates
@@ -27,10 +28,11 @@ the screens speed up so the whole slate still fits.
 
 Scores, schedules and start times come from shl.se's public API (the
 last/next game day endpoints the league site itself uses), cached for
-10 minutes. All 14 team crests and the SHL wordmark are embedded in the
-app, so rendering only waits on the two game-day calls. Note the app
-follows the regular season; the season identifier in the source is a
-single constant updated each season.
+10 minutes. Team records come from the league's statistics standings
+table (the module behind the Table page on shl.se), cached for an
+hour. All 14 team crests and the SHL wordmark are embedded in the app.
+Note the app follows the regular season; the season identifier in the
+source is a single constant updated each season.
 
 ## Author
 

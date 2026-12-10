@@ -4,9 +4,10 @@ Summary: SHL final scores and game previews
 Description: Swedish Hockey League scores in the style of the NHL/ECHL
     scores boards: the SHL wordmark in the header, one team-color band
     per team with its crest and abbreviation, the winner in yellow.
-    Mornings (Swedish time) show the most recent finals; from noon on,
-    the next game day appears as previews with start times and team
-    records (and each flips to its final as it ends). Data from
+    Mornings (Swedish time) show the most recent finals; from 15:00
+    Swedish time (9am Eastern) on, the next game day appears as
+    previews with start times and team records (and each flips to its
+    final as it ends). Data from
     shl.se's public API (last/next game day, plus the statistics
     standings table for the records); crests are the league's own,
     embedded at 16x16, and the header wordmark is the league's logo.
@@ -214,7 +215,7 @@ def main(config):
     records = fetch_records()
 
     slate = []
-    if next_day and next_day["date"] == today and now.hour >= 12:
+    if next_day and next_day["date"] == today and now.hour >= 15:
         slate = next_day["games"]
     elif last_day:
         slate = last_day["games"]
