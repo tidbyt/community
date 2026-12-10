@@ -5,10 +5,11 @@ Description: Swedish Hockey League scores in the style of the NHL/ECHL
     scores boards: the SHL wordmark in the header, one team-color band
     per team with its crest and abbreviation, the winner in yellow.
     Mornings (Swedish time) show the most recent finals; from noon on,
-    the next game day appears as previews with start times (and each
-    flips to its final as it ends). Data from shl.se's public API
-    (last/next game day); crests are the league's own, embedded at
-    16x16, and the header wordmark is the league's logo.
+    the next game day appears as previews with start times and team
+    records (and each flips to its final as it ends). Data from
+    shl.se's public API (last/next game day, plus the statistics
+    standings table for the records); crests are the league's own,
+    embedded at 16x16, and the header wordmark is the league's logo.
 Author: gomipanda666
 """
 
@@ -23,6 +24,7 @@ load("time.star", "time")
 # season (and for the playoffs), so it lives in this one constant.
 SSGT = "qa98unlbd6"
 API = "https://www.shl.se/api/sports-v2"
+STATS_API = "https://www.shl.se/api/statistics-v2"
 WINNER_YELLOW = "#FFD700"
 
 SHL_WORDMARK = "iVBORw0KGgoAAAANSUhEUgAAABkAAAAICAYAAAAMY1RdAAACzElEQVR4nFWRTWsbVxSGz7nzJWlGM44tG5vEZFEsSCNsEDaxKAS7i3rbeJFNVl0UCoXuAwHJOBCbBrrwL+gmi2TjQEsQtAytG3+oRk5L/CFiarfEaSXLcizNaGbu6N6TVUP7rh944HmRiBgiyl+2fr+TMq0HClNGhRAgpADLsuC81XqRcbTp0y5zLF099j3/fvn7x0ulUok2tve/dBxnpd2+EMjU8el8dq+yUzsWQlQKkx/edl1XnZ2d7TFElJvV2kQqZX3LOR/2fO+3MAxfxZwfR2H0FzC6m81mIwi7JdO0kkxh5YWFBYmIhEgFVdOAgE6m89m955WXnw2PXL5KRGX4z1QAABK9W3Ymw5qN+h9JXS9GyDYL4x/U/4U2q7UJXdO+qDfqLYzp4vDw76FWq2kIwDxDJERcc92jhKbxr8+ap5IItwAAZmZm5HsJEFWjKMK+S/1jRLTK22+bW9WDdVXXf+iG3ackxaKmmxhFQR/obP/c64Bg6ookOYSMIQD+mLS7Xw0OXh548+b1ER80D4kIS6USEBHi+082d2YTyfS8EGJGUVjONC3wfR/COJhjwB7rmmHzmNdN0+x4HW9dQSynHeeR53tdjGU+ZvLJUGYo1zxtrBamrs//LxciynL5hfnRjYmfEdHdPjjIxG0+FSrB05AH93RFO08kU44QPaBQfD5x7ep3AAAbld2V/v4BuHh7vuyT30yjfa3X66Ek+Ml1XXVsLO/s77/qGQO2rm7t7F4HUJ9VqrX0+vYu8o7gRjIRhUHQSGD0DZdK0TAMOmt22kzSrwAAxWKREcInJyevW3YKlrCbnrfSadXzPI6KUkvYw2v/nDXG+ocvKVEYrjLZg4eWaY0CQp+mao6iKIOWaV0hoMXJyckYCW4iIiJje4XCeB0AcG7u0xHDSGSDIFjM5XKckD42dAM4j/4EKe/YtjNNBANxHOuEyvI7mEdneMNUCUMAAAAASUVORK5CYII="
@@ -74,6 +76,26 @@ def fetch_day(which):
         return None
     return resp.json()
 
+def fetch_records():
+    # The standings table lives on shl.se's statistics API (the module
+    # behind the site's Table page). Its W is regulation wins and OTW
+    # lumps overtime and shootout wins together, so the record shown is
+    # total wins - regulation losses - OT/SO losses, the same shape as
+    # the league's own table.
+    resp = http.get("%s/stats-info/standings_standings?ssgtUuid=%s" % (STATS_API, SSGT), ttl_seconds = 3600)
+    if resp.status_code != 200:
+        return {}
+    data = resp.json()
+    if not data:
+        return {}
+    records = {}
+    for row in data[0].get("stats", []):
+        info = row.get("info") or {}
+        code = info.get("id")
+        if code:
+            records[code] = "%d-%d-%d" % (int(row["W"]) + int(row["OTW"]), int(row["L"]), int(row["OTL"]))
+    return records
+
 def start_time_local(g):
     t = time.parse_time(g["startDateTime"])
     return t.in_location("Europe/Stockholm").format("15:04")
@@ -89,7 +111,7 @@ def header_status(g):
         return start_time_local(g)
     return "LIVE"
 
-def team_row(info, is_final):
+def team_row(info, is_final, record = ""):
     code = info["code"]
     display = DISPLAY_CODE.get(code, code)
     winner = is_final and info.get("status") == "WIN"
@@ -110,6 +132,19 @@ def team_row(info, is_final):
                 child = render.Text(content = str(int(info["score"])), font = "6x10", color = ink),
             )],
         ))
+    elif record:
+        children.append(render.Row(
+            main_align = "end",
+            expanded = True,
+            children = [render.Padding(
+                pad = (0, 1, 2, 0),
+                child = render.Box(
+                    width = 34,
+                    height = 5,
+                    child = render.Text(content = record, font = "tom-thumb", color = "#FFFFFF"),
+                ),
+            )],
+        ))
     return render.Stack(children = children)
 
 def logo_slot(code):
@@ -122,7 +157,7 @@ def logo_slot(code):
         child = render.Image(src = base64.decode(src), width = 14, height = 14),
     )
 
-def game_screen(g):
+def game_screen(g, records):
     is_final = g["state"] == "post-game"
     content = render.Column(
         children = [
@@ -149,8 +184,8 @@ def game_screen(g):
                     ],
                 ),
             ),
-            team_row(g["awayTeamInfo"], is_final),
-            team_row(g["homeTeamInfo"], is_final),
+            team_row(g["awayTeamInfo"], is_final, records.get(g["awayTeamInfo"]["code"], "")),
+            team_row(g["homeTeamInfo"], is_final, records.get(g["homeTeamInfo"]["code"], "")),
         ],
     )
     logos = render.Column(
@@ -170,6 +205,7 @@ def main(config):
 
     last_day = fetch_day("last-game-day")
     next_day = fetch_day("next-game-day")
+    records = fetch_records()
 
     slate = []
     if next_day and next_day["date"] == today and now.hour >= 12:
@@ -204,7 +240,7 @@ def main(config):
 
     frames = []
     for g in slate:
-        screen = game_screen(g)
+        screen = game_screen(g, records)
         for _ in range(per_screen):
             frames.append(screen)
     return render.Root(
