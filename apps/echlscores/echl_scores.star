@@ -154,8 +154,12 @@ def team_row(g, side, is_final):
     winner = is_final and goals > other
     ink = WINNER_YELLOW if winner else "#FFFFFF"
     right = None
+    right_pad = (0, 0, 2, 0)
     if g["GameStatus"] == "1":
         right = tight_text(record_str(g, side))
+
+        # Center the 5px record digits in the 11px band.
+        right_pad = (0, 3, 2, 0)
     else:
         right = render.Text(content = str(goals), font = "6x10", color = ink)
     return render.Stack(
@@ -168,7 +172,7 @@ def team_row(g, side, is_final):
             render.Row(
                 main_align = "end",
                 expanded = True,
-                children = [render.Padding(pad = (0, 0, 2, 0), child = right)],
+                children = [render.Padding(pad = right_pad, child = right)],
             ),
         ],
     )
