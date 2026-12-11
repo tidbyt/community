@@ -1,0 +1,8 @@
+---
+id: ahl-scores
+name: AHL Scores
+summary: AHL scores and previews
+desc: Shows AHL scores in the style of a classic scores board — the league tag in red, one team-color band per team with its crest and abbreviation, and the winner in yellow. Mornings show the most recent finals; from noon (Eastern) on, today's games appear as previews with start times and team records, flipping to finals as they end. Every game in the slate is shown within the display window. Scores come from the league's HockeyTech scorebar feed.
+author: gomipanda666
+fileName: ahl_scores.star
+packageName: ahlscores
