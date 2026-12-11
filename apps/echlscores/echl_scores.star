@@ -134,7 +134,15 @@ def fmt_time(g):
         return parts[0] + ("P" if parts[1].lower().startswith("p") else "A")
     return t
 
-def header_status(g):
+MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+
+def date_label(g):
+    # "2026-12-17" -> "DEC 17"
+    return MONTHS[int(g["Date"][5:7]) - 1] + " " + str(int(g["Date"][8:10]))
+
+def header_status(g, show_date = False):
+    if show_date and g["GameStatus"] == "1":
+        return date_label(g)
     if g["GameStatus"] == "4":
         if g["Period"] == "5":
             return "F/SO"
@@ -187,7 +195,7 @@ def logo_slot(code):
         child = render.Image(src = base64.decode(src), width = 14, height = 14),
     )
 
-def game_screen(g):
+def game_screen(g, show_date = False):
     is_final = g["GameStatus"] == "4"
     content = render.Column(
         children = [
@@ -207,7 +215,7 @@ def game_screen(g):
                             children = [
                                 render.Padding(
                                     pad = (0, 0, 1, 0),
-                                    child = render.Text(content = header_status(g), font = "6x10", color = "#FFFFFF"),
+                                    child = render.Text(content = header_status(g, show_date), font = "6x10", color = "#FFFFFF"),
                                 ),
                             ],
                         ),
@@ -227,7 +235,7 @@ def game_screen(g):
     )
     return render.Stack(children = [content, logos])
 
-def pick_slate(games, today, hour):
+def pick_slate(games, today, yesterday, hour):
     by_date = {}
     for g in games:
         by_date.setdefault(g["Date"], []).append(g)
@@ -236,7 +244,16 @@ def pick_slate(games, today, hour):
         slate = by_date[today]
     else:
         with_finals = [d for d in dates if d <= today and any([g["GameStatus"] == "4" for g in by_date[d]])]
-        if with_finals:
+        upcoming = [d for d in dates if d >= today and any([g["GameStatus"] == "1" for g in by_date[d]])]
+
+        # Finals stay up while they are fresh (yesterday or today).
+        # During a break, once they go stale the board flips to
+        # previews of the next games instead of sitting on old scores.
+        if with_finals and with_finals[-1] >= yesterday:
+            slate = [g for g in by_date[with_finals[-1]] if g["GameStatus"] == "4"]
+        elif upcoming:
+            slate = by_date[upcoming[0]]
+        elif with_finals:
             slate = [g for g in by_date[with_finals[-1]] if g["GameStatus"] == "4"]
         elif dates:
             slate = by_date[dates[0]]
@@ -252,7 +269,8 @@ def main(config):
 
     season_id = current_season_id(today)
     games = fetch_scorebar(season_id) if season_id else []
-    slate = pick_slate(games, today, now.hour)
+    yesterday = time.from_timestamp(now.unix - 86400).in_location("America/New_York").format("2006-01-02")
+    slate = pick_slate(games, today, yesterday, now.hour)
 
     if focus != "all":
         focused = [g for g in slate if g["HomeCode"] == focus or g["VisitorCode"] == focus]
@@ -279,11 +297,15 @@ def main(config):
         per_screen = fit
     shown = slate
 
+    # Preview headers flip between the game date ("DEC 17") and the
+    # start time about once a second, so a slate days away still says
+    # when it is. Finals and live games keep their status text.
     frames = []
     for g in shown:
-        screen = game_screen(g)
-        for _ in range(per_screen):
-            frames.append(screen)
+        screen_date = game_screen(g, True)
+        screen_time = game_screen(g, False)
+        for i in range(per_screen):
+            frames.append(screen_date if (i // 33) % 2 == 0 else screen_time)
     return render.Root(
         delay = 30,
         child = render.Animation(children = frames),
