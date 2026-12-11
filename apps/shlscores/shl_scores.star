@@ -104,7 +104,9 @@ def start_time_local(g):
     t = time.parse_time(g["startDateTime"])
     return t.in_location("Europe/Stockholm").format("15:04")
 
-def header_status(g):
+def header_status(g, show_date = False):
+    if show_date and g["state"] == "pre-game":
+        return time.parse_time(g["startDateTime"]).in_location("Europe/Stockholm").format("Jan 2").upper()
     if g["state"] == "post-game":
         if g["shootout"]:
             return "F/SO"
@@ -167,7 +169,7 @@ def logo_slot(code):
         child = render.Image(src = base64.decode(src), width = 14, height = 14),
     )
 
-def game_screen(g, records):
+def game_screen(g, records, show_date = False):
     is_final = g["state"] == "post-game"
     content = render.Column(
         children = [
@@ -187,7 +189,7 @@ def game_screen(g, records):
                             children = [
                                 render.Padding(
                                     pad = (0, 0, 1, 0),
-                                    child = render.Text(content = header_status(g), font = "6x10", color = "#FFFFFF"),
+                                    child = render.Text(content = header_status(g, show_date), font = "6x10", color = "#FFFFFF"),
                                 ),
                             ],
                         ),
@@ -231,10 +233,19 @@ def main(config):
         if first_start != None and now.unix >= first_start - 4 * 3600:
             slate = next_day["games"]
     if not slate:
-        if last_day:
+        # Finals stay up while they are fresh (yesterday or today).
+        # During a break, once they go stale the board flips to
+        # previews of the next games instead of sitting on old scores.
+        yesterday = time.from_timestamp(now.unix - 86400).in_location("Europe/Stockholm").format("2006-01-02")
+        last_date = ""
+        if last_day and last_day["games"]:
+            last_date = time.parse_time(last_day["games"][0]["startDateTime"]).in_location("Europe/Stockholm").format("2006-01-02")
+        if last_day and last_date >= yesterday:
             slate = last_day["games"]
-        elif next_day:
+        elif next_day and next_day["games"]:
             slate = next_day["games"]
+        elif last_day:
+            slate = last_day["games"]
 
     if focus != "all":
         focused = [g for g in slate if g["homeTeamInfo"]["code"] == focus or g["awayTeamInfo"]["code"] == focus]
@@ -259,11 +270,15 @@ def main(config):
     if fit < per_screen:
         per_screen = fit
 
+    # Preview headers flip between the game date ("DEC 17") and the
+    # start time about once a second, so a slate days away still says
+    # when it is. Finals and live games keep their status text.
     frames = []
     for g in slate:
-        screen = game_screen(g, records)
-        for _ in range(per_screen):
-            frames.append(screen)
+        screen_date = game_screen(g, records, True)
+        screen_time = game_screen(g, records, False)
+        for i in range(per_screen):
+            frames.append(screen_date if (i // 33) % 2 == 0 else screen_time)
     return render.Root(
         delay = 30,
         child = render.Animation(children = frames),
