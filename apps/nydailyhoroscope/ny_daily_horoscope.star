@@ -54,18 +54,18 @@ SIGNS = {
 # They were rasterized from the DejaVu Sans Bold zodiac characters and
 # thresholded to 1-bit -- see glyphs_preview.png for all 12 at a glance.
 GLYPHS = {
-    "aries": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPElEQVR4nGNgIBf8////P9FyMAF0if9oAKsJhNhM+JzByMjISIx3GDCcgARw2oALkKwBK8AXxAPkJHwAAH9bP88/PR1TAAAAAElFTkSuQmCC",
-    "taurus": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPUlEQVR4nGNgoBv4////f1ziuOSwakIXYySkgZGREUUNEz5JgoAYJzGhKyAEKNeA7ASsgYBPAwMDGQGBDgD2OyvrB/0FMQAAAABJRU5ErkJggg==",
-    "gemini": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAANElEQVR4nGNgoDVghDH+////H69CRkZGDEF0TdgMYSLVScNBA0pQ4Qpa5CBlxKcQlyaSAAAVixQGfIEBSwAAAABJRU5ErkJggg==",
-    "cancer": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAASUlEQVR4nK2QSQoAIAwDHf//53hRkTa4gLm1TEjaUh7FOkiShYC0HLC6tjEROBoitDPgIIBosnfcJNZj16BpcL3dx1Kv5+7f1QCOKD/Y3bjxQQAAAABJRU5ErkJggg==",
-    "leo": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAQ0lEQVR4nK2RwQoAIAhDW/T/v/w61UEGarSbsMd0jvFLAE/mFIyGOM9yrAMqe18AQJKqoD3UgctBJ6ktl5C21Hqg0wYruTfd7tugkAAAAABJRU5ErkJggg==",
-    "virgo": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAR0lEQVR4nKWPwQ4AMARDdf//z91lEjMTtp6IPkWkKWhBkqEBgO1HZgAAv+gAIpBLKXCDS0DppJbso/b+LcEPnpPKS9T4nToBVz4z7i0zsd8AAAAASUVORK5CYII=",
-    "libra": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPUlEQVR4nGNgoDVgRBf4////fxQFjIwYanAqRuczMDAwMBFyAromghrQncSIzRSYIpL8g9NGbCYR47RBBACY4RwAiQBw9gAAAABJRU5ErkJggg==",
-    "scorpio": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPElEQVR4nGNgIAf8////P4zGxkYGTMiaGBkZGdHZODUQC+AakE3EZTplNgwRDYyMjIzI8UK0qbgikSgAAI9cK/mVdZCGAAAAAElFTkSuQmCC",
-    "sagittarius": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAQ0lEQVR4nJ1PMRIAIAiC/v9nWmow9dTYBEQEhmAmSJIxkgSA1U2+AekCD7qBrtZb0RHVbMhQzCpU5vDp1oVW51HiLza+wTvYwdNW2AAAAABJRU5ErkJggg==",
-    "capricorn": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAMElEQVR4nGNgoBv4////fxgNY2MDTFSxBR/AaQMuzXidhOwvQjYPoA1YFRKtmBgAALt5M9VzEjmYAAAAAElFTkSuQmCC",
-    "aquarius": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAJUlEQVR4nGNgGDrg/////7GJMxJSAFfIyAhXi6IYF3soOmngAAC0Hifj3xHKhAAAAABJRU5ErkJggg==",
-    "pisces": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPUlEQVR4nL2QMQ4AIAwCD///Z9xNq+ggI1xTAnyVbSdeG27hCqoOxk09ACXvJanL3itFqlZavdHBcOieagI2tjfYWHY7KgAAAABJRU5ErkJggg==",
+    "aries": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA4klEQVR4nI3QMUoDQRTG8d9sFhFSiZ1WdoJga2PAwsYTCPZewc4DWIqFYGMnwQMExQPoDbawEG1cJSikEBHiWPgWNiFF/vCYmfe+j/l4KVd6OMcybnGIsX8WcYkehjgocIErbEad4DfqFKvYwABnKVdqbOEZa7gPYxcPcX/DOgYlamzjBU8h2sMSbkKcsIPHEkdYiMwJ19iNH/rRgw8cp1xpKCL3Cu7wjv04EzKU6MQjh7GOLXWnxB3ksrVC0RzjFV+tmLnRlSYpYjDEqGWYELRpYo3waQbThoYffM8atLc0F39Zvzx0kQURTAAAAABJRU5ErkJggg==",
+    "taurus": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAABBklEQVR4nE3RvyvFYRTH8df3e78kk/yYyWBXFgZGJYX4B6TYbAxYZTKg5B+QUlImVhvTzXIXJXWtZBP3ex+D89V96vSc53nOeZ9zPk+WGh5QYA115Gj7WzkShnCO4RzLeMctBpEFoBaWcI0BzOZoYgV9OESJVuw/2MUUlvBSBO0zki7xhosgL2APq3hFkaUGUbrEDvaDXKIHJ9gMcCvvCJ7ENo4xjRkcBH0+2qxlqfGvSh3P0VrnOsMcRpCq4H6M4Sik7EZXVD8NhUarBDGg6LPys/Dzzr+pDh94wlYEfYe1466JF2RFkDKs4xF3MXiJDSyGAAm1PB5EhXF84Qo36MUE7gNa/gKAK0iQxWSVuAAAAABJRU5ErkJggg==",
+    "gemini": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA30lEQVR4nH3RO0oEQRAG4K93Bx/oyoDgCUTYRAS9gHgKI49poLhgZiIIwgiikQZiIC6oII5tMDXQDIsFTTd/9f8oKuXGEx5wg1vM8aGrNdTYjVOn3DjBEQ4wxSuWkNFiE9cheJpyo699zOJ+CWyKC+zgGapQ+w37FHHmQfgMbBJ/UxW2bUToRVLxFoI/GPVAWbkg52FztIDwby1ySEWkNGxWGA/cynnaojcWM3wH+K4bbAUbQVoO7C3IbYVjHOqWV+MqouRQnuAclzhLuXGPO90mH3V7+ArXVaxjG3vY+gMXkjla7wxbTwAAAABJRU5ErkJggg==",
+    "cancer": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAABDklEQVR4nF3RvSuFcRQH8M/zuK4wyEtJyWDxUibFYJQM/gRlM5iFjewkGylSYjXyB3A3ZXosZGCQRIi8PoZ7bt1863Q6v/PyO9/zTfIMtGMRY2jCHX7CPvGKSxwmeaYfR3gIG8Us9tGKNnRjBHVJninhCpPKmME8evHhH1L0YAUFFLETvg+1qKnKJSneMITv2LcHjbjHF36rcgpYxjpa8Igl7OIWa5jAM1ZxUMAWXjCHBmzEkAMMxoAu7OE9yTNpfFuNfpxgADfxtoCJSnExCFZ8R6x3E3GKczSl0f0ZBCu+FIVTVcTncVbAKa6j6EJZ5SdsB/lpdEbTZJJnxjGsrGZznLQYF6xXVv8Ym3j+A1IiTH+AZ6qdAAAAAElFTkSuQmCC",
+    "leo": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA6klEQVR4nGXQsSuFYRTH8c/7ckuKDJi4oySlGM0MGP0Fd2QxUFbTXQ1IDAa5mzLYWcUk8icwYVAI72M5bz1x6vScfs/5nl/nFOlBHgW60cYkytDWcC+EOrqQsIVBLGMeR9hDXw4UqNDAHDbxFm4dPGHhL5DwhWf0hFaG8wsGcqCKuokbzMaACj8Yxa2whHHsBDSGS5xE81T0XecOuzjHIrYxHX8J6zjGdw4MYR/vOIw3YQYjsXiZA3fhMoEDXAXQwlnUjRxYwUdMf8RG6E1cBPCZL/2KVf+jF8PoxxI6NVDfvD6vqNuRCafwCy+5OEVs/FE1AAAAAElFTkSuQmCC",
+    "virgo": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA7ElEQVR4nF3RPUpDQRTF8d/kBQMSFbXyo7MVO7EQO7EShTTuwAWkdgmCja0ooq21W1DQ0kCwcQEGwU4Sn8W7I0Nucw8z858z90yqB+AK91jABQ6whXMcYoCEcUtTj7jFNi4DXscL9jHBGFI4rGCITSzhFfPoYwbLeMJ1dujiDR9YwzO+4xmnWMUJZCDhJ3rCKHoXnziKc/9AhurQ7dAdPMTa7DRQVl30L8yhKoE6kpjW7QCOIxTtYmMxdEeTVBWz7GpS6pfACHeh33ETLgm90iH/Q64WfrGBs7h9qPntCpMy1qrQOZ2dGHgvz/UH/bI1o/zyhKQAAAAASUVORK5CYII=",
+    "libra": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA0ElEQVR4nJXRoUqEQRTF8d98e1ExyBZBsfkANotti7jBaLX5DEaT+ASLD2Ew2gRtLiiYthtki6ZFWP1kLDcsYvAbGM6dM9xz/8OUOtFpNb90GzeYYYqLvCu5RRYVG7jFK07yfIYtHGdjDfTQ4jR1b4HgDo8Y4QG9JjsDu7jOiSsZ9ISXDAlE4DPTnrGTeC2+sY41jNNrA+f4wib2cYSrnHSJPg4xxCyygA/cYzVxGrznOwZYwlvp+g+Bgz/8mloWvIJ5qRPzfwTXxJwGlrsg/QCbeC2j8klEMwAAAABJRU5ErkJggg==",
+    "scorpio": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA10lEQVR4nI3RsU5CQRAF0PNWjAm2kFhr4Sf4DTQ0WvgJfgQdP2BjhM7CWhMTbGzpqIyJhN5YmtCBIs9i5yUvr8Hb7MzcvXNndoty7g4vmGCKBc4xwBV6eEPCNuEZQ4xwiw7GKGpiIZDwiCN84SYuXkaTd3TVkHCAzxDuRX4ffBtlU5CwwhK/2OI1+JUGUrMQaMX5HSPuFFRjrP/rUGFdc0goKutNretG3gN+Iq/Gyyr56faD6OAw4g+cRXyCditsr4Mkf94sGj2gjyecYlaU8x1bZBzjAos/PQIwOegnywUAAAAASUVORK5CYII=",
+    "sagittarius": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA+ElEQVR4nG3RvS5EURQF4O8cQyFqhU5oiEQhHkBpOr3CfyHRoPYACpUIYqLQiAegoaFV6G6iVEp0o5lx52r2TK7Eavb5WWvtfdZJVaGOjB5m8YbhOG9H/W74i17UDzRD8IU9rKLMQRgK9z7aeMQDJrGCm7qgDPf+vj/KNm6xgVOMZSRsYS5EI+hiE5dxd4dxNcdlvGAanXC+wjpaweuiTFUxSOYeMzjDcU3UwA9GMZGqQgqHEq9YwAFOYrxOPcYcCZXYwRSesRvrTm3shJyj3RoucIglvEe3eVRBrtDL2Md1RNcKtyaesBjEwR+lqnCET5zHA8sg/YtfVQRAYJgV4wsAAAAASUVORK5CYII=",
+    "capricorn": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAABAElEQVR4nE3RPy9EURAF8N+7608EIREVhZCQ0Cn4AAqVj0AhKqLhM4hCSSeKbSjR0ytEoloa8S8iGtmthLVPsfPkTXPvnTkz58y5WV5zhn1cascWNjGLT2TIoybhHFWMYBLb6MViCfMfWV4Dh3jGKBp4wjTWUUGrYEmROMESFnAUDcMhpxLghCzhF9chJ8Md6hgK4HeoaSEv9DViwft419GFbuzhCscYSDEV3vAS94/In2IGG/jBQbE0jOErwDkuMI++qPfjpmzZI95juTxc68EqBsOxjzJD0dwKwC12sRzTYa3cAJ2hvYoJzEV+PBibxdSOOHfwiimsaP9BwgOaSH9mrEHYdKzrdAAAAABJRU5ErkJggg==",
+    "aquarius": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAxklEQVR4nL3RIUtDARTF8d97vCYzujANLuwbrBgMK4KIQWSG9bmvIJYZbcbVCYLBNpugqE3sbwZhYa4Mo0UYW7nChAVXvPHeczn/c28yzS1V6XLy3wtN3GAFWxjiFBnO0YZkmlvHBQrYxCq+kKOGT0xQwlGKLt6xg13cYR976OABZRyg8eMwXIBbwQDfc721NMRFXOED2zjBGy5RxSueME5RxzP6Yf8YOE0c4iVmGzjLgruF+wh+jdtAGMUle5HjOPnXx/2pZuqgLD0T6zjnAAAAAElFTkSuQmCC",
+    "pisces": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA+klEQVR4nF3SPS9EURAG4Ofe/foHCtEoREUoSGgkq9bR4wesmihVohJBraXXSCQSComPggjiN6gk7M3uKu4cuTHJyWTmzDvvO2dONngB21jBHL4xUFoW/gaX2MwCUMMVXrGOPIp72MUSpvCTADCKd8zjNnLjeMIMHiEBmujiNNiWg+EQY2ijgSKPTt3wB9GtH3IWcBR3RZVhI3S2MBtDFgF4wBfOsVcPdDMoWxEnn6EeMhtVhmRtnGAk4jds4SwVpBkS0yruo3OOa+Uz/9UkhgzD+MBiFMIE7jCN5/+SLvCp3Hgtcj0cK3czWZW0gyGsRa4fp4aO8rvswy8kJT7MyTCKygAAAABJRU5ErkJggg==",
 }
 
 # Rough metrics per font: (chars per 62px line, line height in px
@@ -185,7 +185,7 @@ def wrap_lines(text, font):
     return lines
 
 def build_scroller(text, font, target_ms):
-    """Scroll the whole horoscope through the 23px-high panel.
+    """Scroll the whole horoscope through the 16px-high panel.
 
     Tidbyt animations are capped at 15 seconds, and a built-in Marquee
     moves 1px per frame -- a full daily horoscope (~550 chars) is far
@@ -213,8 +213,8 @@ def build_scroller(text, font, target_ms):
         scroll_frames = 10
 
     # Scroll just far enough that the last line sits at the bottom of
-    # the 23px panel -- no further, no shorter.
-    distance = text_h - 23
+    # the 16px panel -- no further, no shorter.
+    distance = text_h - 16
     if distance < 0:
         distance = 0
 
@@ -236,7 +236,7 @@ def build_scroller(text, font, target_ms):
     def frame_for(offset):
         return render.Box(
             width = 64,
-            height = 23,
+            height = 16,
             color = "#000000",
             child = render.Padding(
                 pad = (1, offset, 0, 0),
@@ -306,40 +306,32 @@ def main(config):
         text = "Could not load today's horoscope for %s. Check back later." % sign["name"]
     text = break_long_words(text, FONT_INFO.get(text_font, (8, 9))[0])
 
-    # Header band: glyph + sign name + dates on the chosen color,
-    # with the horoscope full-width below it. Longer lines mean far
-    # fewer of them, so the scroll through the 15s window is slower
-    # and easier to read than the old side-panel layout.
-    header_text = sign["name"].upper() + " " + sign["line1"] + "-" + sign["line2"]
-    if len(header_text) > 15:
-        # Long names (Aquarius, Sagittarius) drop the dates so the
-        # header never clips at the panel edge.
-        header_text = sign["name"].upper()
-    header = render.Box(
-        width = 64,
-        height = 9,
-        color = bg_color,
-        child = render.Row(
-            cross_align = "center",
-            children = [
-                render.Padding(
-                    pad = (1, 0, 0, 0),
-                    child = render.Image(
-                        src = base64.decode(GLYPHS[sign_key]),
-                        width = 8,
-                        height = 8,
+    # The sign glyph, gold and rounded, in the upper-left corner:
+    # a box in the chosen color, outlined in black and white. No
+    # name, no dates, no borders -- just the sign.
+    header = render.Row(
+        children = [
+            render.Box(
+                width = 16,
+                height = 16,
+                color = "#FFFFFF",
+                child = render.Box(
+                    width = 14,
+                    height = 14,
+                    color = "#000000",
+                    child = render.Box(
+                        width = 12,
+                        height = 12,
+                        color = bg_color,
+                        child = render.Image(
+                            src = base64.decode(GLYPHS[sign_key]),
+                            width = 12,
+                            height = 12,
+                        ),
                     ),
                 ),
-                render.Padding(
-                    pad = (2, 0, 0, 0),
-                    child = render.Text(
-                        content = header_text,
-                        font = "tom-thumb",
-                        color = "#FFFFFF",
-                    ),
-                ),
-            ],
-        ),
+            ),
+        ],
     )
     text_panel = build_scroller(text, text_font, target_ms)
     return render.Root(
