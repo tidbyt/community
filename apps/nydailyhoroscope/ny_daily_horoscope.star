@@ -68,14 +68,14 @@ GLYPHS = {
     "pisces": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAPUlEQVR4nL2QMQ4AIAwCD///Z9xNq+ggI1xTAnyVbSdeG27hCqoOxk09ACXvJanL3itFqlZavdHBcOieagI2tjfYWHY7KgAAAABJRU5ErkJggg==",
 }
 
-# Rough metrics per font: (average chars per 38px line, line height in px
+# Rough metrics per font: (chars per 62px line, line height in px
 # including the 1px line spacing). Used to estimate the wrapped height of
 # the horoscope so the scroller below can be sized to fit it all in.
 FONT_INFO = {
-    "tom-thumb": (11, 7),
-    "5x8": (8, 9),
-    "6x10": (7, 11),
-    "6x13": (7, 14),
+    "tom-thumb": (15, 6),
+    "5x8": (12, 9),
+    "6x10": (10, 11),
+    "6x13": (10, 14),
 }
 
 # HTML entities that actually show up in the Daily News text, decoded to
@@ -185,7 +185,7 @@ def wrap_lines(text, font):
     return lines
 
 def build_scroller(text, font, target_ms):
-    """Scroll the whole horoscope through the 32px-high panel.
+    """Scroll the whole horoscope through the 23px-high panel.
 
     Tidbyt animations are capped at 15 seconds, and a built-in Marquee
     moves 1px per frame -- a full daily horoscope (~550 chars) is far
@@ -213,15 +213,15 @@ def build_scroller(text, font, target_ms):
         scroll_frames = 10
 
     # Scroll just far enough that the last line sits at the bottom of
-    # the 32px panel -- no further, no shorter.
-    distance = text_h - 32
+    # the 23px panel -- no further, no shorter.
+    distance = text_h - 23
     if distance < 0:
         distance = 0
 
     text_col = render.Column(
         children = [
             render.Box(
-                width = 44,
+                width = 62,
                 height = line_h,
                 child = render.Text(
                     content = line,
@@ -235,8 +235,8 @@ def build_scroller(text, font, target_ms):
 
     def frame_for(offset):
         return render.Box(
-            width = 46,
-            height = 32,
+            width = 64,
+            height = 23,
             color = "#000000",
             child = render.Padding(
                 pad = (1, offset, 0, 0),
@@ -294,7 +294,7 @@ def main(config):
     sign_key = config.str("sign", "leo")
     bg_color = config.str("bg_color", "#15803D")
     target_ms = int(config.str("scroll_delay", "11000"))
-    text_font = config.str("font", "5x8")
+    text_font = config.str("font", "tom-thumb")
 
     sign = SIGNS.get(sign_key)
     if sign == None:
@@ -306,47 +306,46 @@ def main(config):
         text = "Could not load today's horoscope for %s. Check back later." % sign["name"]
     text = break_long_words(text, FONT_INFO.get(text_font, (8, 9))[0])
 
-    # Left panel: the sign itself, always white, on YOUR chosen color.
-    # The glyph is an embedded white PNG (see GLYPHS above) with the
-    # sign's date range in white underneath it.
-    sign_panel = render.Box(
-        width = 18,
-        height = 32,
+    # Header band: glyph + sign name + dates on the chosen color,
+    # with the horoscope full-width below it. Longer lines mean far
+    # fewer of them, so the scroll through the 15s window is slower
+    # and easier to read than the old side-panel layout.
+    header_text = sign["name"].upper() + " " + sign["line1"] + "-" + sign["line2"]
+    if len(header_text) > 15:
+        # Long names (Aquarius, Sagittarius) drop the dates so the
+        # header never clips at the panel edge.
+        header_text = sign["name"].upper()
+    header = render.Box(
+        width = 64,
+        height = 9,
         color = bg_color,
-        child = render.Column(
-            main_align = "center",
+        child = render.Row(
             cross_align = "center",
             children = [
-                render.Image(
-                    src = base64.decode(GLYPHS[sign_key]),
-                    width = 12,
-                    height = 12,
+                render.Padding(
+                    pad = (1, 0, 0, 0),
+                    child = render.Image(
+                        src = base64.decode(GLYPHS[sign_key]),
+                        width = 8,
+                        height = 8,
+                    ),
                 ),
                 render.Padding(
-                    pad = (0, 3, 0, 0),
+                    pad = (2, 0, 0, 0),
                     child = render.Text(
-                        content = sign["line1"],
+                        content = header_text,
                         font = "tom-thumb",
                         color = "#FFFFFF",
                     ),
                 ),
-                render.Text(
-                    content = sign["line2"],
-                    font = "tom-thumb",
-                    color = "#FFFFFF",
-                ),
             ],
         ),
     )
-
-    # Right panel: today's text, scrolling up so the whole thing --
-    # including the end -- is readable within Tidbyt's 15s cap.
     text_panel = build_scroller(text, text_font, target_ms)
-
     return render.Root(
         delay = 30,
-        child = render.Row(
-            children = [sign_panel, text_panel],
+        child = render.Column(
+            children = [header, text_panel],
         ),
     )
 
@@ -397,7 +396,7 @@ def get_schema():
                 name = "Font",
                 desc = "Font for the horoscope text.",
                 icon = "font",
-                default = "5x8",
+                default = "tom-thumb",
                 options = [
                     schema.Option(display = "Classic (5x8)", value = "5x8"),
                     schema.Option(display = "Tiny (tom-thumb)", value = "tom-thumb"),
