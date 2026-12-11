@@ -307,7 +307,7 @@ def main(config):
     text = break_long_words(text, FONT_INFO.get(text_font, (8, 9))[0])
 
     # The sign glyph, gold and rounded, in the upper-left corner:
-    # a box in the chosen color, outlined in black and white. The
+    # a black box outlined in the chosen color. The
     # horoscope scrolls
     # beside it at full height -- no horizontal border cutting the
     # text off when it reaches the sign.
@@ -318,7 +318,7 @@ def main(config):
                     render.Box(
                         width = 14,
                         height = 14,
-                        color = "#FFFFFF",
+                        color = bg_color,
                         child = render.Box(
                             width = 12,
                             height = 12,
@@ -326,7 +326,7 @@ def main(config):
                             child = render.Box(
                                 width = 10,
                                 height = 10,
-                                color = bg_color,
+                                color = "#000000",
                                 child = render.Image(
                                     src = base64.decode(GLYPHS[sign_key]),
                                     width = 10,
