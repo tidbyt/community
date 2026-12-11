@@ -72,7 +72,7 @@ GLYPHS = {
 # including the 1px line spacing). Used to estimate the wrapped height of
 # the horoscope so the scroller below can be sized to fit it all in.
 FONT_INFO = {
-    "tom-thumb": (11, 6),
+    "tom-thumb": (12, 6),
     "5x8": (9, 9),
     "6x10": (7, 11),
     "6x13": (7, 14),
@@ -221,7 +221,7 @@ def build_scroller(text, font, target_ms):
     text_col = render.Column(
         children = [
             render.Box(
-                width = 45,
+                width = 47,
                 height = line_h,
                 child = render.Text(
                     content = line,
@@ -235,7 +235,7 @@ def build_scroller(text, font, target_ms):
 
     def frame_for(offset):
         return render.Box(
-            width = 47,
+            width = 49,
             height = 32,
             color = "#000000",
             child = render.Padding(
@@ -307,8 +307,8 @@ def main(config):
     text = break_long_words(text, FONT_INFO.get(text_font, (8, 9))[0])
 
     # The sign glyph, gold and rounded, in the upper-left corner:
-    # a box in the chosen color, outlined in black and white, with a
-    # thin vertical border down the left side. The horoscope scrolls
+    # a box in the chosen color, outlined in black and white. The
+    # horoscope scrolls
     # beside it at full height -- no horizontal border cutting the
     # text off when it reaches the sign.
     side = render.Row(
@@ -336,10 +336,6 @@ def main(config):
                         ),
                     ),
                 ],
-            ),
-            render.Padding(
-                pad = (1, 0, 0, 0),
-                child = render.Box(width = 1, height = 32, color = "#FFFFFF"),
             ),
         ],
     )
