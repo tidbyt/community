@@ -2,10 +2,10 @@
 Applet: Daily Horoscope
 Summary: Your daily horoscope on your Tidbyt
 Description: Shows the daily horoscope for the zodiac sign you pick, with
-    the sign in white on a background color you choose. Horoscope text is
-    fetched live each day from the New York Daily News horoscope column
-    (WordPress API, Horoscopes category) -- see README.md for why this
-    source is used and how to swap it.
+    the sign's gold glyph in a black box outlined in a color you choose.
+    Horoscope text is fetched live each day from the New York Post's
+    daily horoscope column (Sally Brompton) -- short enough to scroll
+    comfortably inside Tidbyt's 15-second animation cap.
 Author: gomipanda + Arya
 """
 
@@ -17,20 +17,19 @@ load("schema.star", "schema")
 # ---------------------------------------------------------------------------
 # Source
 #
-# The New York Times does not publish a daily horoscope (no horoscope
-# section exists on nytimes.com). The New York paper that does -- and the
-# one with a clean, fetchable feed -- is the New York Daily News.
-# Its WordPress API gives us today's post as structured JSON, no scraping
-# of HTML pages and no API key needed:
+# The New York Times does not publish a daily horoscope. Of the big New
+# York papers that do, the New York Post's column (Sally Brompton) is by
+# far the shortest -- roughly 40 words a sign, about half the Daily
+# News -- which is what makes it readable inside Tidbyt's 15-second
+# animation cap. Each sign has its own page:
 #
-#   categories=251 is the "Horoscopes" category
-#   per_page=1 + default date-desc order = today's horoscope post
+#   https://nypost.com/horoscopes/<sign>/
 #
-# To use a different source later, this URL is the only line you have to
-# change (as long as the new source keeps the <h3>Sign</h3> layout), or
-# rewrite get_horoscope() below.
+# and today's text is the first paragraph after the
+# horoscope__description marker (yesterday's follows in a second block).
+# No API key needed.
 # ---------------------------------------------------------------------------
-HOROSCOPE_URL = "https://www.nydailynews.com/wp-json/wp/v2/posts?categories=251&per_page=1&_fields=title,content"
+HOROSCOPE_URL = "https://nypost.com/horoscopes/%s/"
 CACHE_TTL = 21600  # 6 hours, in seconds -- horoscopes only change once a day
 
 SIGNS = {
@@ -48,24 +47,24 @@ SIGNS = {
     "pisces": {"name": "Pisces", "code": "PIS", "dates": "Feb 19 - Mar 20", "line1": "2/19", "line2": "3/20"},
 }
 
-# Zodiac glyphs, one 16x16 white-on-transparent PNG per sign, base64-encoded.
+# Zodiac glyphs, one 12x12 gold-on-transparent PNG per sign, base64-encoded.
 # Tidbyt's built-in fonts can't render the unicode zodiac symbols (tested:
 # they come out garbled), so the glyphs are embedded as tiny images instead.
-# They were rasterized from the DejaVu Sans Bold zodiac characters and
-# thresholded to 1-bit -- see glyphs_preview.png for all 12 at a glance.
+# They were rasterized from the DejaVu Sans Bold zodiac characters with
+# extra stroke weight so the shapes stay distinct at 12px.
 GLYPHS = {
-    "aries": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAArUlEQVR4nHXPPU6CURCF4edev4JYW5rINoihtKOggd6aHVi4ANdgQ2ICSyDRWLABys+SFRAaJATkWjgFf77NnEzOzJxJpTbAIwqe8O6PDp5xhZdUal94wA2GuEcDn+hji3GFb/xghim6uMYENe6wyXjDLTJGaKMVOqGJ11Rqh1T4wBI97CK7HGFT6B1WUbfRS8hV5BMDe8yxObhSUCrnLGLrEfmCcX3JePrMv/wCnMUr8bHLA7MAAAAASUVORK5CYII=",
-    "taurus": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAzElEQVR4nE3QIUtDcRQF8N///8IcWE12YSIsyMLQbFAQxCWDwc/gV/AraJyYl0XUYtBgW3pFVy2zOFHBbc/gfbCbDveec+65N1WlO/ziCBPM/VeBKfpYzzjECi4xQ14gnWEbuxkf6GEHJ0Ge4gCnYfSeqlIRwy6eMAziJvZwjSIvZOrhGee4wGO4JsxTVYJOKFsYh3AZLzjGbY5mNxzGWEITn7jHlrgQRtgI/IPvwG281sSMG7xhEOvXcBX/HSDVjvU7GniIGKvYxxfSH9mPNMYw1bROAAAAAElFTkSuQmCC",
-    "gemini": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAsklEQVR4nIXQMUpDQRgE4O9PVkE9QLocQQMRsfYogsdIkTZXyC30GCKkEBavICo2Kugza/H+B69zYGAHZnZ2J1r1iDfs8IIfPQ4wwxkiWnWZYo1nPOEXywxs8BCtGnCLO2xTrzDHDRQcYo8jnGCSxuNkQZQ0dWjJfRoH3WE6pP9FyaqCSE5G5xhXf2foCx+j6s/U3XDjEguc5y+vcp6LfOM17qNVFe/6wV/1gwem+sFP4Q/Kmi2Lv59YpgAAAABJRU5ErkJggg==",
-    "cancer": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAz0lEQVR4nF3QsSvEcRzG8df3d1+L4VIG/gCR5Qb+g9uk/AM3SPwDKBvz/QuXzXgGHYPh6rqblUX6iRSymGRBoZ/loy5PfYannj7vpydVJVjHDuZxgTdkFPjEMGMXmzjCCh6xgSlMYxELqSrdYxU3mMQILdwaU4GE1/Dv+AnsuHKBE5zFl1M84Rkd9KPad6pKCdvR7woHOMYLethHN1WlWuD+tIRDLIefQ7f4F4IP1OJgBl8ZbVziOnAPuMMQA2xhL0fxJtYwEUvUMYtGBM9/AfvXMpyP5cqhAAAAAElFTkSuQmCC",
-    "leo": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAzUlEQVR4nD3QvyuFARTG8c97vTFcmSVlkbrDvX+AzWQzW01K2az+Al2zSYq6y71/gMWiDAqDchMpgxJ1MfvxGjyvM53O+Xae5zxFNQQFKixjDa+YxQBHUKKBnyy2sI4HTGMfN7hsBCywgMdAE3jGMZYE+orsXfpxfPqrGTzVYBs97MRjJ1Ym0cJJDXZxiE3cYjHXNnCGl/qZqQzecY8RmvG2ijF8l9iL9CjDPlZwhY9cV+IAp4njPI/M4S1MG9dFNfzPsQ4e5rEbhQts/wIdPDGSwpzwowAAAABJRU5ErkJggg==",
-    "virgo": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAw0lEQVR4nE3PrUoFURTF8d+MMyB6QblRMBkEX0DrLRax+gRyH8OmxSp2i2AREcEkmsViusFkFfFjTH7gWNYBD2zWYZ//WXvtqp84wAU2sIAdHOEE+3JqXOEYp/jEHg6xjCHmC/iIB1xjJh9vsITLTFBjOnCNH9zmvoZdNAXso7//4sxmwjna0hS4aI8pPGGQ0qAq9tEm7h/Yxn15+MJLwNc4dVjHHcZQ9RNttu0wh1VsYgsreC4Zv/GebG9YzBJnGCWaP3ThLn7eDunZAAAAAElFTkSuQmCC",
-    "libra": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAqklEQVR4nI3QMWpCURQE0PP0VWIIkjTWqV2JYJ02tZ29O0iTFQSsBBeQ3i1YfASFpLIVRQt/yLO5wieVU11m5g7DpFK5Cy2kuB8xxxZrTINPkBvGT7QxQg8zHPCBdiqVjBd8YYBTPA7xHlxq4Rff2OM56sATfkKvU6nMUOMNC7xG3w2OWKLOWKFgHMkFZ0zwgA4u6d88GV38RVppCruGsYRJLHDDKaPvDlwBwuAqf/+nEA4AAAAASUVORK5CYII=",
-    "scorpio": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAqklEQVR4nH3OIW5CURCF4e89CE2o6BZYAaaiGofGs4s6llKBQYLCNCEpC8BgCAkSCQoBgTa8W9F5yRWkJxkxc/4zOUXa+sAEbxiijxG66OEHSiwxxREzLPCFCh1/KkusccUYZ9wjeMGzmkQbm9hfMEeBBlIO5qrCTLhF4CGY6zv3y0hXsacMvGVM0Ywu7Ti2YmrgqX7SxAmrMHcZ+Il37HEu0vaflrxigMMvXIknIY6IfWsAAAAASUVORK5CYII=",
-    "sagittarius": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAxUlEQVR4nE3QsUqCcRSG8Z9/LXJqDRfnIBBpFoL2QIeGghbJO/ACRIeGBq/AyaFNjLYW6SZ0CLfmoJrCvq/lfOqZzoEH3uc9pXypmIQMdbzhEF+o4SftQXnsH7hEA2McoVyAmd3keEcTA/TwmSLiPIAK/nCFZ9xiiuOEahwjbNDGEzp4xQm+S1HmFLMocYE+5pGQo15EL/GAeyz2oE2orBN+w+kRXbQwjILbryTchVMXk3C8idYFnFXC7xovOMAKZxG7fd0/WMwwSGGz66gAAAAASUVORK5CYII=",
-    "capricorn": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAyElEQVR4nE3QoU4DQRDG8d/2zpHUt4QaSKpRFQgMDlM0b1DFK4DCkTRNUIAEgekboJqaVjU5VYMhCBRJRYE7BMO1n5lvd2b/szOpKjxhiAnOcIMe3tFAKcwjLrGHAd5w4k8pogbGWAR1hiscRi6LmPIwM1zgKAA70XK9TSyxjPMSn3G/jzs8oJNHwQfmWOEV3Si4RRPXqSrqT2dBLzGNx6cBevknVvi20QptjNDCPN9KZviJFa1xjD6+8Jyqoh7oAPfYxXm0r/ULU4IwI8Abvv8AAAAASUVORK5CYII=",
-    "aquarius": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAn0lEQVR4nK3Qv6qBcQDG8c+PtwzkEqwuxKREWVwAOYszG5xVKYPd4AIsjJLBpAxMOjqdOjbJfAYDsbxlNXiWZ/nW8yfc915S4jXsCeYxQxVFnFBBGRNkw32viRJ2aGOFJb6wwT9+I+TQwBlTbHHFGgtc0A7xmBQ6GOGGIT6QRA29CAW0EOL4bxxj/0MG6Qh19ONun5jjB12MccAgvP3HB1jiJ/x0OTU+AAAAAElFTkSuQmCC",
-    "pisces": "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAvElEQVR4nF3PsUqCARTF8d+ngqJCa4iv4KRbL2CD+ArO5eAkJA1Bi5qT4BAt7W29gINLzQ3ROwQ6OFlqQ/eDD+9yL+f87+We5PgJZijjCjkk2GMaej/nv+7QwiUOAV2gjVuxDVs84AaF0EdYYJMF4QVFnMXVczymZiH6NRqo4xk71PCED8xTsIgK8jGLQBWUIInUab2hgzXe0UyN7I9d/AR0wDd6p2AJw0j+G+AYA1Sz4D2+8BpaHkusMIE/8IUlZ0gpimcAAAAASUVORK5CYII=",
+    "aries": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA8klEQVR4nH3Qvy6EURAF8N/9bKGQ+JNoVSJR8QIqie09AR5A4j00GsVuq9XQkQidQrFZxVcoEIlESMgmJFh7FTvLl404yc1M5sycM3dSLs2ggTra2MKJPpawg0WcYSPl0j5W8YIJPGMBH7jEdIU7LLCMbsQGJsNlM5r3wukTKymXrjCL+VC/wTu+MIY5ZNzirkAzHNbwgFOMYwrn0bgeArs1bOMIj0iR1+PTx1Fr4gDtGnpo+UUrmuAi1rmPpwiiwEjk17HiYG/BFVCLQq+i2sFrcJ2o5ej5GaiiGydUiXlADg8k/ZM+YRRvw2opl394/INv38lEhHb9bhkAAAAASUVORK5CYII=",
+    "taurus": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAABBklEQVR4nE3QPy+DYRQF8N/ztsUiEquFMIiFVcQHQDpJrMJgEBObWDUSk8XAaJBYRMz1CZCIPx37BQyoRNLyvobeJr3Jk9w/55x7n5OKhiYGcIkDtFHoRkIJNazjpYxfjGMPo9gMAUE+xm7UnQyzOI/GBpYD2MZKH/gU1VQ0wAjuMYV3nKGCrZi9YB7fqWjonbWAu75zevGDRTyglCGPwVqowjNeIx/EauRFjzCB7XClhrl4J8iwgzHkWTBnwr5PHEUvxyH+MIxpwYZWqA9hMsB5gFL8sQXlaDyiGaddxJYK9kP0DU9IqWgoxdoqbkKgPzpYQh1ZFuCE27D2Gl/4wJWu//XA5P/v50Ln97UCMQAAAABJRU5ErkJggg==",
+    "gemini": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA10lEQVR4nJXSvUqDQRCF4Wc3X7RQ/Gk0jSBqZS2IaCfegN6Gt+E9pPQmrLQRrERsLFL7V2glEiz0C2vhLCSdObAMDGd3zstsKgPPeMM9XvCOIRLmsIo17CCnMlD8X58NjrCPE2yjxQcyFtHBHS5w3eAqzg/O8IBdLOMGW+jjHBrMYoTu2Ojv4KiaCW/OYW6ZYElhqCrhGeUpgNVIeazW10owVVVPaiIvfEXtYAkLEU3wtHXCAQ5xHM1N3MbFXjCeYgOX0y5u2OAVT/6W82jya8xjBevYQ/cXJok1vqkFaakAAAAASUVORK5CYII=",
+    "cancer": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAABAklEQVR4nIXRvyuFYRjG8c/LK1J0GEROFgNlsBDlRykWE8VfYDNbLGxSBuUPoGQnJZNSdmXQy+JHWUkcOR3yGs6tbOeuq+e5n+fqqu99J3kGCljBLPrRgApKeMY9bnCU5JkiDjGkdn2k2AzzO64wjEYcYBt9GMAYmlNM4AfrYdjAKrpwGfqrphRf0XSiI5TH2zhG8YBjlJM8sxXA8IRi3N/Q+i/9AnNJnmnBLhbi4zvM7dHfoTu4duoCdhHTWMZkpOXYD+C14JxPVXdQwllIcCX4RDlOqE/DlOJcdTmPEZBjCSPoRR1Okjzzgja16xozKaZifIPoUR1vISAruMUp9vD6C6DdQ6iKv2NlAAAAAElFTkSuQmCC",
+    "leo": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA+0lEQVR4nE3QvyvEYRwH8Nf3ECUZRFhMBroskmJjVgZJVkoyKv+AyezHZBSTMtisZzQhSlkYdEJyXTmds3ye8/3U0/PU83n/zBp30mRooAc7WEAbzrGJZ8gCkMVpwSnmUEYdA7jEDGqFYE93MZavMYoRlDCNyfxiAb+ohK0bvOETF/HXD60B+ME4lgIwgS58YSwIy/kM8zhBh/+Zwj2e8I0hVJKlbbTHXQqVYayjE/tht5mhH1XsRSNZADbwgYNosJnhDKt4DMZ31DAYJC/JZ1LYwlGoPGA53vWoeBGz+dBp+sJrFSs4xCt6cYtiUshy1VXD7zF20Y0rrMEfnNFDheifWTIAAAAASUVORK5CYII=",
+    "virgo": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA60lEQVR4nG3RvS6EYRAF4OddS0KEYhs3IDoXIBKugQKJlgvgGijoFCJad6FQ+Cu28NfobL8RRDYEWZ/inS95IzvJZCZncnJm5qTqEdziAZfYxT4msIllXGAI/RSEE6wbHIfYwhc0AjxAhSecBnaHHpbQxmpJ+EDCGW4CO8YnpjCLbWjGMEV9xUj0HYzjJfDpUkFBrIp+FOe4xuQgQhkVfiNn8FyuVKEfw1plOG5bQAtHJaEp/3ksVBPe5Fe28I69cqWu/M62bF4XG7J5PdmjDtTG/Y8rzOEbP5jHPapaIUU2InewiLW4ayXu8gcyzzz/MVyXYwAAAABJRU5ErkJggg==",
+    "libra": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA20lEQVR4nJXSwSqFURQF4O8cvzsyYypuURQSAzL3BspcZh7BExh7CCMvYOANlNlJiiIjyeCWAbf/mOxft3/k7jrt9mq111rnnFSLqSpHT9H3cIMvfOIKi5OcVIuMFpu4xUJv6T0O8dEpdOc8yI84wlmobOM0FJoG49i0iooLXAe2gxNshIs2YwlbQYZ9DDCP9cAGWMMw1WKEuZ7vXRzgsoePGzyF9zay/OAdL3ibwDNGqRbHWIksM/jGc9hYjs1tzA+plj/iv6rBHYahkCN8dwHdw7aYxWua9mv8At3GNUwVR+OkAAAAAElFTkSuQmCC",
+    "scorpio": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA6ElEQVR4nH3QvytGcRQG8M/3ul4lA4NBdjaLv8GmrCKllNXm3Wz8AbL5A97dpIwWi/mOKIMohfLrde813HORXp46dXrOeXrOeVJdOMMrdtHFDNawjkWs4AQZqlQXeljGOzoaPGM0+iMsYQhlhp1Y6OAUj7F8iQrTIayEzRNe0MdecG/YR4r6QhbEMO5xgzFc4Dxm9W9BS/wcVOFokMMgpAih7VO7+5+gH67tWSWyVlBGtYNK83jCB6YwjyoPcgIjyDV5T+IO15jDMWaxmeMBh3HzFXq41aS2jYMQwVaqiz+++MY4NrCA1U+V3z2WMh//VQAAAABJRU5ErkJggg==",
+    "sagittarius": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAABAUlEQVR4nF3RPy9EURAF8N99uxshQSXxpyLoFD4AhSg0GiJ0GqUo7EeQbSS+hGx0SGi1OkEIL6GQrdRK2bVPMy95THKTmXvunXPmTCpy1cjQxyl28I1a3A3grh4Pk78xhQbq/7DpLJIiTgk2sY4T9IIBuuWHhGH8ROdHfGAjWMpIGYZwhnvMoYtl3GIGr2hFs16G8aCfxSV2cYFRdLCGhxh+JIVLq8EyVqF/wxaesIgjvKQi1wgZTRyHlY3Qfx15t+ySRbGEw6gHY9AW5gOvBZZlWME5JvGOfXxhAVfhXj9s79fRDu0dbOI59LdxExJTuYtU5LZxgD3kFc0T+KzsqYBfPCBBU2X2b1UAAAAASUVORK5CYII=",
+    "capricorn": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAABCUlEQVR4nG3RvyuFYRQH8M/7eod7S4nk12Iw3BCLyZ9gsBtlMVkNNspksrGwmW5GmfwohUkp3RTlx6AkLsXCva/l3LyDU089z/d7zvec832SvKaKOlbwgDXMYR5VtKEhIslrmkhwjB1sBneGyeDyYsE4djEURBLcK0bxHF1+kKe4xHZB5RMf6EAPmvgOPk2R4jSUExzgPFS7MIEZDKCZhcIt3tGOQ4xFtw1U4v6E6TQebyiF6gvuAq9E4gn6sZ4V5l7GYLj1FXgDq9jHNYaTvOa/mMVW7PQSTo3gKCskpeiMRRci+RG96MYNFjN/H1PCXixcDmwqTOnDBeqtDq2icpx7LOEq+NbgyS/y2UZV5bWDhwAAAABJRU5ErkJggg==",
+    "aquarius": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA0ElEQVR4nLXRLU6DURCF4efeoqobHAsAVzAYZDeAIKRVCFIcC+AnLACJa8AhSIAm6CoENSDbT6DAkBBCgoMQejFjUKSiY2bEec9kzqRSmarydPK/QAs32MU6XnCFNfSxA6lUajjEHmr4QQqzCT5RD9PVjIsACp4DyniMXsdbAPsZC3iP1Ue4xyZO8YFjdPGF+VQqDSxiA20M8YotPOESndi2nEplBT00/wlogm6OZJoYhBuMcBbzd2gyDuZwgiVsh8s5buOuIca4wzUe0sw//QsZojOwTcIshgAAAABJRU5ErkJggg==",
+    "pisces": "iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAA90lEQVR4nF3RsSvEARQH8M/vzqDUFQnrTZYbmeUMRoNBshhtdxl0JMVqkF0yGEyKyT8g6jIQTlaDwaCkFM4Zfu+n83vLe72+732/7/uSTgvco4xtbKCABG00sI4XlAvS2EcvVjGNnwBPYBN9gZEEAxxiAbcYxzcuMIZjzOYHhtDCACbxjibeUMET9AR4BMO4CRnz+EQHdxgMxueM4Qhz0cyWZNFGEaeYyY5Ocrk7/vWygRVUcR4yDrAXdRNTqOePLuExbqniI1x6xaj0D38MsBPgB1ziCtfox25e0hIWo27E9q+oSV1b7h6oRd7CidSVIs6wJnWvDr+Pzj/l2tsMbAAAAABJRU5ErkJggg==",
 }
 
 # Rough metrics per font: (chars per 62px line, line height in px
@@ -78,7 +77,7 @@ FONT_INFO = {
     "6x13": (7, 14),
 }
 
-# HTML entities that actually show up in the Daily News text, decoded to
+# HTML entities that actually show up in the NY Post text, decoded to
 # plain ASCII so Tidbyt's bitmap fonts can render every character.
 ENTITIES = [
     ("&#8217;", "'"),
@@ -115,37 +114,28 @@ def clean_text(raw):
     words = text.split()
     return " ".join(words)
 
-def get_horoscope(sign_name):
-    """Fetch today's post and pull out one sign's paragraph.
+def get_horoscope(sign_key):
+    """Fetch the sign's NY Post page and pull out today's paragraph.
 
-    The post body is laid out as repeating blocks:
-        <div><h3>Aries</h3><p>March 21 - April 19</p><p>TEXT</p></div>
-    Returns the horoscope text, or None if anything goes wrong.
+    The page holds a promo blurb, then today's block, then yesterday's,
+    each shaped like:
+        <div class="horoscope__description"><p>TEXT</p></div>
+    Today's is the first description after the "Today's Horoscope"
+    heading. Returns the horoscope text, or None if anything goes wrong.
     """
-    resp = http.get(HOROSCOPE_URL, ttl_seconds = CACHE_TTL)
+    resp = http.get(HOROSCOPE_URL % sign_key, ttl_seconds = CACHE_TTL)
     if resp.status_code != 200:
         return None
 
-    data = resp.json()
-    if len(data) == 0:
+    today = resp.body().split("Today&#039;s Horoscope")
+    if len(today) < 2:
         return None
 
-    content = data[0]["content"]["rendered"]
-
-    marker = "<h3>%s</h3>" % sign_name
-    parts = content.split(marker)
+    parts = today[1].split('horoscope__description">')
     if len(parts) < 2:
         return None
 
-    # Just this sign's <div> block, up to its closing tag.
-    section = parts[1].split("</div>")[0]
-
-    # Paragraphs inside the block: [0] = date range, [1] = the horoscope.
-    paras = section.split("</p>")
-    if len(paras) < 2:
-        return None
-
-    text = clean_text(paras[1])
+    text = clean_text(parts[1].split("</p>")[0])
     if text == "":
         return None
     return text
@@ -221,7 +211,7 @@ def build_scroller(text, font, target_ms):
     text_col = render.Column(
         children = [
             render.Box(
-                width = 46,
+                width = 45,
                 height = line_h,
                 child = render.Text(
                     content = line,
@@ -235,7 +225,7 @@ def build_scroller(text, font, target_ms):
 
     def frame_for(offset):
         return render.Box(
-            width = 50,
+            width = 48,
             height = 32,
             color = "#000000",
             child = render.Padding(
@@ -301,7 +291,7 @@ def main(config):
         sign = SIGNS["leo"]
         sign_key = "leo"
 
-    text = get_horoscope(sign["name"])
+    text = get_horoscope(sign_key)
     if text == None:
         text = "Could not load today's horoscope for %s. Check back later." % sign["name"]
     text = break_long_words(text, FONT_INFO.get(text_font, (8, 9))[0])
@@ -316,21 +306,21 @@ def main(config):
             render.Column(
                 children = [
                     render.Box(
-                        width = 14,
-                        height = 14,
+                        width = 16,
+                        height = 16,
                         color = bg_color,
                         child = render.Box(
-                            width = 12,
-                            height = 12,
+                            width = 14,
+                            height = 14,
                             color = "#000000",
                             child = render.Box(
-                                width = 10,
-                                height = 10,
+                                width = 12,
+                                height = 12,
                                 color = "#000000",
                                 child = render.Image(
                                     src = base64.decode(GLYPHS[sign_key]),
-                                    width = 10,
-                                    height = 10,
+                                    width = 12,
+                                    height = 12,
                                 ),
                             ),
                         ),
