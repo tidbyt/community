@@ -303,12 +303,15 @@ def main(config):
     if fit < per_screen:
         per_screen = fit
 
-    # Preview headers flip between the game date ("DEC 17") and the
-    # start time about once a second, so a slate days away still says
-    # when it is. Finals and live games keep their status text.
+    # Preview headers for future games flip between the game date
+    # ("DEC 17") and the start time about once a second, so a slate
+    # days away still says when it is. Same-day previews, finals and
+    # live games keep a single status text.
     frames = []
     for g in slate:
-        screen_date = game_screen(g, records, True)
+        # Same-day previews just show the start time; the date flip is
+        # only for games on a future day.
+        screen_date = game_screen(g, records, game_date_hki(g) != today)
         screen_time = game_screen(g, records, False)
         for i in range(per_screen):
             frames.append(screen_date if (i // 33) % 2 == 0 else screen_time)
