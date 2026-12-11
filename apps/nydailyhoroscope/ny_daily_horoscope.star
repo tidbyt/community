@@ -72,10 +72,10 @@ GLYPHS = {
 # including the 1px line spacing). Used to estimate the wrapped height of
 # the horoscope so the scroller below can be sized to fit it all in.
 FONT_INFO = {
-    "tom-thumb": (15, 6),
-    "5x8": (12, 9),
-    "6x10": (10, 11),
-    "6x13": (10, 14),
+    "tom-thumb": (11, 6),
+    "5x8": (9, 9),
+    "6x10": (7, 11),
+    "6x13": (7, 14),
 }
 
 # HTML entities that actually show up in the Daily News text, decoded to
@@ -185,7 +185,7 @@ def wrap_lines(text, font):
     return lines
 
 def build_scroller(text, font, target_ms):
-    """Scroll the whole horoscope through the 18px-high panel.
+    """Scroll the whole horoscope through the 32px-high panel.
 
     Tidbyt animations are capped at 15 seconds, and a built-in Marquee
     moves 1px per frame -- a full daily horoscope (~550 chars) is far
@@ -213,15 +213,15 @@ def build_scroller(text, font, target_ms):
         scroll_frames = 10
 
     # Scroll just far enough that the last line sits at the bottom of
-    # the 18px panel -- no further, no shorter.
-    distance = text_h - 18
+    # the 32px panel -- no further, no shorter.
+    distance = text_h - 32
     if distance < 0:
         distance = 0
 
     text_col = render.Column(
         children = [
             render.Box(
-                width = 60,
+                width = 45,
                 height = line_h,
                 child = render.Text(
                     content = line,
@@ -235,11 +235,11 @@ def build_scroller(text, font, target_ms):
 
     def frame_for(offset):
         return render.Box(
-            width = 64,
-            height = 18,
+            width = 47,
+            height = 32,
             color = "#000000",
             child = render.Padding(
-                pad = (2, offset, 0, 0),
+                pad = (1, offset, 0, 0),
                 child = text_col,
             ),
         )
@@ -307,37 +307,47 @@ def main(config):
     text = break_long_words(text, FONT_INFO.get(text_font, (8, 9))[0])
 
     # The sign glyph, gold and rounded, in the upper-left corner:
-    # a box in the chosen color, outlined in black and white. No
-    # name, no dates, no borders -- just the sign.
-    header = render.Row(
+    # a box in the chosen color, outlined in black and white, with a
+    # thin vertical border down the left side. The horoscope scrolls
+    # beside it at full height -- no horizontal border cutting the
+    # text off when it reaches the sign.
+    side = render.Row(
         children = [
-            render.Box(
-                width = 16,
-                height = 16,
-                color = "#FFFFFF",
-                child = render.Box(
-                    width = 14,
-                    height = 14,
-                    color = "#000000",
-                    child = render.Box(
-                        width = 12,
-                        height = 12,
-                        color = bg_color,
-                        child = render.Image(
-                            src = base64.decode(GLYPHS[sign_key]),
+            render.Column(
+                children = [
+                    render.Box(
+                        width = 14,
+                        height = 14,
+                        color = "#FFFFFF",
+                        child = render.Box(
                             width = 12,
                             height = 12,
+                            color = "#000000",
+                            child = render.Box(
+                                width = 10,
+                                height = 10,
+                                color = bg_color,
+                                child = render.Image(
+                                    src = base64.decode(GLYPHS[sign_key]),
+                                    width = 10,
+                                    height = 10,
+                                ),
+                            ),
                         ),
                     ),
-                ),
+                ],
+            ),
+            render.Padding(
+                pad = (1, 0, 0, 0),
+                child = render.Box(width = 1, height = 32, color = "#FFFFFF"),
             ),
         ],
     )
     text_panel = build_scroller(text, text_font, target_ms)
     return render.Root(
         delay = 30,
-        child = render.Column(
-            children = [header, text_panel],
+        child = render.Row(
+            children = [side, text_panel],
         ),
     )
 
