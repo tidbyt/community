@@ -1,0 +1,8 @@
+---
+id: ny-daily-horoscope
+name: NY Horoscope
+summary: NY Post daily horoscopes
+desc: Shows the daily horoscope for the zodiac sign you pick, with the sign's gold glyph in a black box outlined in a color you choose. Text is fetched daily from the New York Post horoscope column (Sally Brompton), short enough to read comfortably in one scroll.
+author: gomipanda666
+fileName: ny_daily_horoscope.star
+packageName: nydailyhoroscope
