@@ -1,0 +1,62 @@
+load("render.star", "render")
+load("time.star", "time")
+
+
+LOCKOUT_START = time.parse_time("2026-12-02T00:01:00-05:00")
+FRAME_COUNT = 15
+
+
+def elapsed_parts(total_seconds):
+    days = total_seconds // 86400
+    hours = (total_seconds % 86400) // 3600
+    minutes = (total_seconds % 3600) // 60
+    seconds = total_seconds % 60
+    return days, hours, minutes, seconds
+
+
+def counter_frame(total_seconds):
+    days, hours, minutes, seconds = elapsed_parts(total_seconds)
+    return render.Column(
+        width=64,
+        height=32,
+        main_align="center",
+        cross_align="center",
+        children=[
+            render.Text(
+                content="MLB LOCKOUT",
+                font="5x8",
+                color="#e53935",
+                align="center",
+            ),
+            render.Text(
+                content="%dd %02dh" % (days, hours),
+                font="5x8",
+                color="#ffffff",
+                align="center",
+            ),
+            render.Text(
+                content="%02dm %02ds" % (minutes, seconds),
+                font="5x8",
+                color="#ffd54f",
+                align="center",
+            ),
+        ],
+    )
+
+
+def main(config):
+    now = time.now()
+    elapsed = now.unix - LOCKOUT_START.unix
+
+    # Keep the readout at zero if the start date has not arrived yet.
+    if elapsed < 0:
+        elapsed = 0
+
+    frames = []
+    for offset in range(FRAME_COUNT):
+        frames.append(counter_frame(elapsed + offset))
+
+    return render.Root(
+        delay=1000,
+        child=render.Animation(children=frames),
+    )
