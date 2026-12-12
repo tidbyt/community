@@ -48,6 +48,7 @@ def counter_frame(total_seconds):
 
 def main(config):
     """Renders the elapsed time since the lockout began."""
+    _ = config
     now = time.now()
     elapsed = now.unix - LOCKOUT_START.unix
 
