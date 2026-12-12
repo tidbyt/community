@@ -52,17 +52,27 @@ def counter_frame(total_seconds):
             render.Text(
                 content = "MLB LOCKOUT",
                 font = "5x8",
-                color = "#e53935",
+                color = "#ffd54f",
             ),
             render.Text(
-                content = str(days) + "d " + two_digits(hours) + "h",
-                font = "5x8",
+                content = str(days) + " Days",
+                font = "tom-thumb",
                 color = "#ffffff",
             ),
             render.Text(
-                content = two_digits(minutes) + "m " + two_digits(seconds) + "s",
-                font = "5x8",
-                color = "#ffd54f",
+                content = two_digits(hours) + " Hours",
+                font = "tom-thumb",
+                color = "#ffffff",
+            ),
+            render.Text(
+                content = two_digits(minutes) + " Minutes",
+                font = "tom-thumb",
+                color = "#ffffff",
+            ),
+            render.Text(
+                content = two_digits(seconds) + " Seconds",
+                font = "tom-thumb",
+                color = "#ff0000",
             ),
         ],
     )
