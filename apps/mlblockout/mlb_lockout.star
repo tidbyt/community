@@ -23,8 +23,6 @@ def two_digits(value):
 def counter_frame(total_seconds):
     days, hours, minutes, seconds = elapsed_parts(total_seconds)
     return render.Column(
-        width=64,
-        height=32,
         main_align="center",
         cross_align="center",
         children=[
