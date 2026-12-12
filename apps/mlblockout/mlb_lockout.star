@@ -26,19 +26,16 @@ def counter_frame(total_seconds):
                 content="MLB LOCKOUT",
                 font="5x8",
                 color="#e53935",
-                align="center",
             ),
             render.Text(
                 content="%dd %02dh" % (days, hours),
                 font="5x8",
                 color="#ffffff",
-                align="center",
             ),
             render.Text(
                 content="%02dm %02ds" % (minutes, seconds),
                 font="5x8",
                 color="#ffd54f",
-                align="center",
             ),
         ],
     )
