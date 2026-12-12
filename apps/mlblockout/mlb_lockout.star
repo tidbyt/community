@@ -44,6 +44,7 @@ def counter_frame(total_seconds):
 def main(config):
     now = time.now()
     elapsed = now.unix - LOCKOUT_START.unix
+
     # Keep the readout at zero if the start date has not arrived yet.
     if elapsed < 0:
         elapsed = 0
