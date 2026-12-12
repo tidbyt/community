@@ -1,7 +1,6 @@
 load("render.star", "render")
 load("time.star", "time")
 
-
 LOCKOUT_START = time.parse_time("2026-12-02T00:01:00-05:00")
 FRAME_COUNT = 15
 
@@ -12,6 +11,13 @@ def elapsed_parts(total_seconds):
     minutes = (total_seconds % 3600) // 60
     seconds = total_seconds % 60
     return days, hours, minutes, seconds
+
+
+def two_digits(value):
+    value_text = str(value)
+    if value < 10:
+        return "0" + value_text
+    return value_text
 
 
 def counter_frame(total_seconds):
@@ -28,12 +34,12 @@ def counter_frame(total_seconds):
                 color="#e53935",
             ),
             render.Text(
-                content="%dd %02dh" % (days, hours),
+                content=str(days) + "d " + two_digits(hours) + "h",
                 font="5x8",
                 color="#ffffff",
             ),
             render.Text(
-                content="%02dm %02ds" % (minutes, seconds),
+                content=two_digits(minutes) + "m " + two_digits(seconds) + "s",
                 font="5x8",
                 color="#ffd54f",
             ),
