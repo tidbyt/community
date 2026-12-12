@@ -1,6 +1,6 @@
 ---
 id: mlb-lockout-counter
-name: MLB Lockout Counter
+name: MLB Lockout
 summary: Elapsed MLB lockout time
 desc: Counts the elapsed days, hours, minutes, and seconds since MLB's December 2026 lockout began.
 author: tysweet
