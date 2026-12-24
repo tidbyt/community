@@ -25,7 +25,7 @@ GOLD = "#D4A428"
 
 LEAGUE_LOGO = "iVBORw0KGgoAAAANSUhEUgAAABcAAAAJCAYAAADZ9rdLAAABbklEQVR4nIXSz4vNcRTG8df3e28M8mtWaiQ/imKhKatrM5sp00xIpGZHslDKH6CwlprS1BRLYyOahpqaNIuxkGSD1ZRSqCuNQY0fY+5ci+8zuWXhbD6n06fnvM95TtGcbECJFRzBEGpo4R5mcR4LeI6jeIQ3/hN1FBHegh70Yy+m8RRdOIMpLOEcJrARvYFYxjNsxz4sor0qDjvyaRzX8Bi/MYyvuI0RPMAazOEbtqXpHVzASxzC29V1SHEOx/AzpG1cxv6InEQTV7A+lPN4j0sYxeFAjpUd5JuwM0LjeI1B7An1WfzCJ5wIzFXsSm0ZL3Armq+KGHocB3EAp/AFP7AW3fieabrxAVtDvoTPuI4bgWxmyvv1JLAuI95UmbiAuyqD5/29lKk02Y3TaTQS+o8qYwcwUzQnG724iEZIatn1CjaHuEzDRWxQXUhLdQTDqpP9J+rowzvMRLCd/RV5ax31MgCSP8ST5GUHVA2tP4unagy2CdbhAAAAAElFTkSuQmCC"
 LOGO_W = 23
-LOGO_H = 9
+LOGO_H = 8
 LOGO_TOP = 0
 
 TEAM_LOGOS = {
@@ -135,9 +135,20 @@ def tight_text(content, color):
         pad = (0, 0, 0, 0) if i == len(content) - 1 else (0, 0, -1, 0)
         chars.append(render.Padding(
             pad = pad,
-            child = render.Text(content = content[i], font = "tom-thumb", color = color),
+            child = render.Text(content = content[i], font = "CG-pixel-3x5-mono", color = color),
         ))
     return render.Row(children = chars)
+
+def code_fits_dina(code, record):
+    # Smart mix: preview codes are set in Dina wherever they fit beside
+    # the CG record, and fall back to CG on rows that would collide.
+    # Measured ink: a 3-char Dina code ends at x=33 and an 8-char record
+    # starts at x=37; a 4-char Dina code (HIFK) ends at x=39 and a
+    # 6-char record starts at x=43. One character longer on either side
+    # and the two touch, so those rows use CG codes instead.
+    if len(code) <= 3:
+        return len(record) <= 8
+    return len(record) <= 6
 
 def team_row(g, side, records):
     slug = team_slug(g[side + "TeamId"])
@@ -145,11 +156,16 @@ def team_row(g, side, records):
     ended = g["ended"]
     winner = ended and ((side == "home") == g["homeTeamWinner"])
     ink = WINNER_YELLOW if winner else "#FFFFFF"
+    code_font = "Dina_r400-6"
+    code_pad = (17, 1, 0, 0)
+    if not ended and not g["started"] and records.get(slug) and not code_fits_dina(display, records[slug]):
+        code_font = "CG-pixel-3x5-mono"
+        code_pad = (17, 3, 0, 0)
     children = [
-        render.Box(width = 64, height = 11, color = TEAM_COLORS.get(slug, "#222222")),
+        render.Box(width = 64, height = 12, color = TEAM_COLORS.get(slug, "#222222")),
         render.Padding(
-            pad = (15, 0, 0, 0),
-            child = render.Text(content = display, font = "6x10", color = ink),
+            pad = code_pad,
+            child = render.Text(content = display, font = code_font, color = ink),
         ),
     ]
     if ended or g["started"]:
@@ -157,8 +173,8 @@ def team_row(g, side, records):
             main_align = "end",
             expanded = True,
             children = [render.Padding(
-                pad = (0, 0, 2, 0),
-                child = render.Text(content = str(int(g[side + "TeamGoals"])), font = "6x10", color = ink),
+                pad = (0, 1, 2, 0),
+                child = render.Text(content = str(int(g[side + "TeamGoals"])), font = "Dina_r400-6", color = ink),
             )],
         ))
     elif records.get(slug):
@@ -175,11 +191,11 @@ def team_row(g, side, records):
 def logo_slot(slug):
     src = TEAM_LOGOS.get(slug)
     if src == None:
-        return render.Box(width = 15, height = 11)
+        return render.Box(width = 16, height = 12)
     return render.Box(
-        width = 15,
-        height = 11,
-        child = render.Image(src = base64.decode(src), width = 14, height = 14),
+        width = 16,
+        height = 12,
+        child = render.Image(src = base64.decode(src), width = 16, height = 16),
     )
 
 def league_mark():
@@ -193,20 +209,17 @@ def game_screen(g, records, show_date = False):
         children = [
             render.Box(
                 width = 64,
-                height = 10,
+                height = 8,
                 color = "#000000",
-                child = render.Stack(
+                child = render.Row(
+                    main_align = "space_between",
+                    cross_align = "center",
+                    expanded = True,
                     children = [
                         league_mark(),
-                        render.Row(
-                            main_align = "end",
-                            expanded = True,
-                            children = [
-                                render.Padding(
-                                    pad = (0, 0, 1, 0),
-                                    child = render.Text(content = header_status(g, show_date), font = "6x10", color = "#FFFFFF"),
-                                ),
-                            ],
+                        render.Padding(
+                            pad = (0, 0, 1, 0),
+                            child = render.Text(content = header_status(g, show_date), font = "CG-pixel-3x5-mono", color = "#FFFFFF"),
                         ),
                     ],
                 ),
@@ -217,7 +230,7 @@ def game_screen(g, records, show_date = False):
     )
     logos_col = render.Column(
         children = [
-            render.Box(width = 15, height = 10),
+            render.Box(width = 16, height = 8),
             logo_slot(team_slug(g["awayTeamId"])),
             logo_slot(team_slug(g["homeTeamId"])),
         ],
