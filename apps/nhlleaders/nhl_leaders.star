@@ -82,9 +82,33 @@ def format_value(key, v):
         return "." + three_digits(r)
     return str(int(v))
 
+# The bitmap fonts are ASCII-only, so player names with diacritics
+# (Stützle, Pastrňák, Nečas...) would render with holes. Transliterate
+# them to plain ASCII before display, e.g. Stützle -> STUTZLE.
+ASCII_PAIRS = [
+    ("ü", "u"), ("ä", "a"), ("ö", "o"), ("å", "a"), ("æ", "ae"), ("ø", "o"), ("ß", "ss"),
+    ("é", "e"), ("è", "e"), ("ê", "e"), ("ë", "e"), ("á", "a"), ("à", "a"), ("â", "a"),
+    ("í", "i"), ("ì", "i"), ("î", "i"), ("ï", "i"), ("ó", "o"), ("ò", "o"), ("ô", "o"),
+    ("ú", "u"), ("ù", "u"), ("û", "u"), ("ý", "y"), ("ÿ", "y"), ("ñ", "n"), ("ç", "c"),
+    ("š", "s"), ("ž", "z"), ("č", "c"), ("ň", "n"), ("ř", "r"), ("ď", "d"), ("ť", "t"),
+    ("ľ", "l"), ("ĺ", "l"), ("ő", "o"), ("ű", "u"), ("ą", "a"), ("ć", "c"), ("ę", "e"),
+    ("ł", "l"), ("ń", "n"), ("ś", "s"), ("ź", "z"), ("ż", "z"), ("ğ", "g"), ("ı", "i"),
+    ("ş", "s"), ("ē", "e"), ("ā", "a"), ("ī", "i"), ("ō", "o"), ("ū", "u"), ("ė", "e"),
+    ("į", "i"), ("ų", "u"),
+]
+
+def ascii_name(s):
+    for pair in ASCII_PAIRS:
+        s = s.replace(pair[0], pair[1])
+        s = s.replace(pair[0].upper(), pair[1].upper())
+    return s
+
 def fit_name(first, last, valstr):
+    first = ascii_name(first)
+    last = ascii_name(last)
+
     # Name starts at x=12; the right-aligned value needs len*4+3 px.
-    # tom-thumb is ~4px per char, so the name budget in chars is:
+    # CG-pixel is ~4px per char, so the name budget in chars is:
     budget = (64 - 12 - (len(valstr) * 4 + 3)) // 4
     last_up = last.upper()
     full = first[0].upper() + "." + last_up
