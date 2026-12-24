@@ -235,7 +235,7 @@ def title_screen(cat, page_note):
                 expanded = True,
                 main_align = "space_between",
                 children = [
-                    render.Padding(pad = (1, 1, 0, 0), child = render.Text("NHL", font = "CG-pixel-3x5-mono", color = "#FFB81C")),
+                    render.Padding(pad = (1, 1, 0, 0), child = render.Text("NHL", font = "tb-8", color = "#FFB81C")),
                     render.Padding(pad = (0, 1, 1, 0), child = render.Text("LEADERS", font = "CG-pixel-3x5-mono", color = "#FFFFFF")),
                 ],
             ),
