@@ -46,11 +46,40 @@ DISPLAY_CODE = {
     "OHK": "ORE",
 }
 
+# Team uuids on shl.se, keyed by feed code. Needed for the per-team
+# upcoming-games endpoint, which (unlike next-game-day) includes
+# today's game on a game day.
+TEAM_UUID = {
+    "BIF": "1ab8-1ab8bfj7N",
+    "DIF": "2459-2459QTs1f",
+    "FBK": "752c-752c12zB7Z",
+    "FHC": "087a-087aTQv9u",
+    "HV71": "3db0-3db09jXTE",
+    "IFB": "4519-4519Rdei6",
+    "LHC": "41c4-41c4BiYZU",
+    "LHF": "1a71-1a71gTHKh",
+    "MIF": "8e6f-8e6fUXJvi",
+    "OHK": "82eb-82ebmgaJ8",
+    "RBK": "ee93-ee93uy4oW",
+    "SAIK": "50e6-50e6DYeWM",
+    "TIK": "31d1-31d1NbSlR",
+    "VLH": "fe02-fe02mf1FN",
+}
+
 def fetch_day(which):
     resp = http.get("%s/%s?seasonSeriesGameType=%s" % (API, which, SSGT), ttl_seconds = 600)
     if resp.status_code != 200:
         return []
     return resp.json().get("games", [])
+
+def fetch_upcoming(team):
+    uuid = TEAM_UUID.get(team)
+    if uuid == None:
+        return []
+    resp = http.get("%s/upcoming-games/%s" % (API, uuid), ttl_seconds = 600)
+    if resp.status_code != 200:
+        return []
+    return resp.json().get("upcomingGames", [])
 
 def team_game(games, team):
     for g in games:
@@ -59,15 +88,53 @@ def team_game(games, team):
     return None
 
 def ascii_upper(text):
+    # Tidbyt fonts are ASCII-only, so transliterate Swedish/French
+    # diacritics to their base letters instead of dropping them
+    # (e.g. "Löfbergs Arena" -> "LOFBERGS ARENA", not "LFBERGS ARENA").
+    # Note: text.elems() yields UTF-8 bytes here (verified on device
+    # renders), so a diacritic arrives as two elems: a shared lead byte
+    # plus a second byte that names the letter. ord() is no use on
+    # those byte elems (it reports the replacement char), so compare
+    # the elems themselves against elems taken from known literals.
     out = ""
-    for ch in text.elems():
+    elems = text.elems()
+    byte_mode = len("ö".elems()) == 2
+    lead = "ö".elems()[0] if byte_mode else ""
+    a_secs = ["å".elems()[-1], "ä".elems()[-1], "Å".elems()[-1], "Ä".elems()[-1]]
+    o_secs = ["ö".elems()[-1], "Ö".elems()[-1]]
+    e_secs = ["é".elems()[-1], "è".elems()[-1], "É".elems()[-1], "È".elems()[-1]]
+    skip_next = False
+    for i in range(len(elems)):
+        if skip_next:
+            skip_next = False
+            continue
+        ch = elems[i]
+        if byte_mode and ch == lead and i + 1 < len(elems):
+            second = elems[i + 1]
+            if second in a_secs:
+                out += "A"
+                skip_next = True
+            elif second in o_secs:
+                out += "O"
+                skip_next = True
+            elif second in e_secs:
+                out += "E"
+                skip_next = True
+            continue
+        if not byte_mode and ch in "åäÅÄ":
+            out += "A"
+            continue
+        if not byte_mode and ch in "öÖ":
+            out += "O"
+            continue
+        if not byte_mode and ch in "éèÉÈ":
+            out += "E"
+            continue
         o = ord(ch)
         if o >= 97 and o <= 122:
             out += chr(o - 32)
         elif o >= 32 and o <= 126:
             out += ch
-        elif ch in "aA":
-            out += "A"
     return out
 
 def marquee_text(g):
@@ -108,14 +175,26 @@ def main(config):
     team = config.str("team", "IFB")
     next_game = team_game(fetch_day("next-game-day"), team)
     last_game = team_game(fetch_day("last-game-day"), team)
+    upcoming = fetch_upcoming(team)
+    upcoming_game = upcoming[0] if upcoming else None
 
+    # next-game-day skips today's slate on a game day, so the per-team
+    # upcoming list (which starts with today's game) wins whenever it
+    # starts earlier. A live game anywhere wins over both.
     game = None
-    for candidate in [next_game, last_game]:
+    for candidate in [upcoming_game, next_game, last_game]:
         if candidate and candidate["state"] != "pre-game" and candidate["state"] != "post-game":
             game = candidate
             break
     if game == None:
-        game = next_game if next_game else last_game
+        pre = [g for g in [upcoming_game, next_game] if g and g["state"] == "pre-game"]
+        if pre:
+            game = pre[0]
+            for g in pre:
+                if g["startDateTime"] < game["startDateTime"]:
+                    game = g
+        else:
+            game = next_game if next_game else last_game
 
     children = [render.Box(width = 64, height = 32, color = "#000000")]
     if game == None:
