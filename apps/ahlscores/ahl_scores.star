@@ -128,12 +128,13 @@ def record_str(g, side):
     )
 
 def tight_text(text):
-    # tom-thumb with 1px squeezed out between characters, so a full
-    # four-part record fits beside the abbreviation without crowding.
+    # CG-pixel-3x5-mono with 1px squeezed out between characters, so a
+    # full four-part record fits beside the abbreviation (this is the
+    # font the NHL app itself switches to for pre-game records).
     parts = []
     for i, ch in enumerate(text.elems()):
         pad = (0, 0, -1, 0) if i < len(text) - 1 else (0, 0, 0, 0)
-        parts.append(render.Padding(pad = pad, child = render.Text(content = ch, font = "tom-thumb", color = "#FFFFFF")))
+        parts.append(render.Padding(pad = pad, child = render.Text(content = ch, font = "CG-pixel-3x5-mono", color = "#FFFFFF")))
     return render.Row(children = parts)
 
 def fmt_time(g):
@@ -165,6 +166,17 @@ def header_status(g, show_date = False):
     # in progress: show the period
     return {"2": "2ND", "3": "3RD"}.get(g["Period"], "1ST")
 
+def code_fits_dina(code, record):
+    # Smart mix: preview codes are set in Dina wherever they fit beside
+    # the CG record, and fall back to CG on rows that would collide.
+    # Measured ink: a 3-char Dina code ends at x=33 and an 8-char record
+    # starts at x=37; a 4-char Dina code ends at x=39 and a 6-char
+    # record starts at x=43. One character longer on either side and
+    # the two touch, so those rows use CG codes instead.
+    if len(code) <= 3:
+        return len(record) <= 8
+    return len(record) <= 6
+
 def team_row(g, side, is_final):
     code = g[side + "Code"]
     goals = int(g[side + "Goals"])
@@ -172,20 +184,24 @@ def team_row(g, side, is_final):
     winner = is_final and goals > other
     ink = WINNER_YELLOW if winner else "#FFFFFF"
     right = None
-    right_pad = (0, 0, 2, 0)
+    right_pad = (0, 1, 2, 0)
+    code_font = "Dina_r400-6"
+    code_pad = (17, 1, 0, 0)
     if g["GameStatus"] == "1":
-        right = tight_text(record_str(g, side))
-
-        # Center the 5px record digits in the 11px band.
+        record = record_str(g, side)
+        right = tight_text(record)
         right_pad = (0, 3, 2, 0)
+        if not code_fits_dina(code, record):
+            code_font = "CG-pixel-3x5-mono"
+            code_pad = (17, 3, 0, 0)
     else:
-        right = render.Text(content = str(goals), font = "6x10", color = ink)
+        right = render.Text(content = str(goals), font = "Dina_r400-6", color = ink)
     return render.Stack(
         children = [
-            render.Box(width = 64, height = 11, color = TEAM_COLORS.get(code, "#222222")),
+            render.Box(width = 64, height = 12, color = TEAM_COLORS.get(code, "#222222")),
             render.Padding(
-                pad = (15, 0, 0, 0),
-                child = render.Text(content = code, font = "6x10", color = ink),
+                pad = code_pad,
+                child = render.Text(content = code, font = code_font, color = ink),
             ),
             render.Row(
                 main_align = "end",
@@ -198,11 +214,11 @@ def team_row(g, side, is_final):
 def logo_slot(code):
     src = TEAM_LOGOS.get(code)
     if src == None:
-        return render.Box(width = 15, height = 11)
+        return render.Box(width = 16, height = 12)
     return render.Box(
-        width = 15,
-        height = 11,
-        child = render.Image(src = base64.decode(src), width = 14, height = 14),
+        width = 16,
+        height = 12,
+        child = render.Image(src = base64.decode(src), width = 16, height = 16),
     )
 
 def game_screen(g, show_date = False):
@@ -211,23 +227,20 @@ def game_screen(g, show_date = False):
         children = [
             render.Box(
                 width = 64,
-                height = 10,
+                height = 8,
                 color = "#000000",
-                child = render.Stack(
+                child = render.Row(
+                    main_align = "space_between",
+                    cross_align = "center",
+                    expanded = True,
                     children = [
                         render.Padding(
                             pad = (1, 0, 0, 0),
-                            child = render.Text(content = "AHL", font = "6x10", color = AHL_RED),
+                            child = render.Text(content = "AHL", font = "tb-8", color = AHL_RED),
                         ),
-                        render.Row(
-                            main_align = "end",
-                            expanded = True,
-                            children = [
-                                render.Padding(
-                                    pad = (0, 0, 1, 0),
-                                    child = render.Text(content = header_status(g, show_date), font = "6x10", color = "#FFFFFF"),
-                                ),
-                            ],
+                        render.Padding(
+                            pad = (0, 0, 1, 0),
+                            child = render.Text(content = header_status(g, show_date), font = "CG-pixel-3x5-mono", color = "#FFFFFF"),
                         ),
                     ],
                 ),
@@ -238,7 +251,7 @@ def game_screen(g, show_date = False):
     )
     logos = render.Column(
         children = [
-            render.Box(width = 15, height = 10),
+            render.Box(width = 16, height = 8),
             logo_slot(g["VisitorCode"]),
             logo_slot(g["HomeCode"]),
         ],
