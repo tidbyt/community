@@ -1,0 +1,8 @@
+---
+id: nhl-leaders
+name: NHL Leaders
+summary: NHL stats leaders
+desc: Shows the NHL's top 10 statistical leaders for one chosen stat — goals, assists, points, goalie wins, goals against average, save percentage or rookie points — five at a time, with team logos and team colors. Data from the NHL's public API.
+author: gomipanda666
+fileName: nhl_leaders.star
+packageName: nhlleaders
