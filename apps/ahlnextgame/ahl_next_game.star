@@ -131,7 +131,23 @@ def fetch_schedule(season_id, team):
         })
     return games
 
+# Diacritics found in North American venue names (French Canada
+# especially) mapped straight to their uppercase base letters: the
+# marquee font is ASCII-only, and just dropping these letters left
+# holes in the name.
+VENUE_PAIRS = [
+    ("é", "E"), ("è", "E"), ("ê", "E"), ("ë", "E"),
+    ("à", "A"), ("â", "A"), ("ä", "A"), ("å", "A"),
+    ("î", "I"), ("ï", "I"),
+    ("ô", "O"), ("ö", "O"),
+    ("ù", "U"), ("û", "U"), ("ü", "U"),
+    ("ç", "C"), ("ñ", "N"), ("æ", "AE"), ("œ", "OE"), ("ß", "SS"),
+]
+
 def ascii_upper(text):
+    for pair in VENUE_PAIRS:
+        text = text.replace(pair[0], pair[1])
+        text = text.replace(pair[0].upper(), pair[1])
     out = ""
     for ch in text.elems():
         o = ord(ch)
