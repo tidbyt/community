@@ -163,7 +163,7 @@ def crest(code, x):
 def abbrev(code, center):
     return render.Padding(
         pad = (center - len(code) * 2, 17, 0, 0),
-        child = render.Text(content = code, font = "tom-thumb", color = "#FFFFFF"),
+        child = render.Text(content = code, font = "CG-pixel-3x5-mono", color = "#FFFFFF"),
     )
 
 def main(config):
@@ -173,7 +173,7 @@ def main(config):
     games = fetch_schedule(season_id, team) if season_id else []
     mine = [g for g in games if g["HomeCode"] == team or g["VisitorCode"] == team]
 
-    live = [g for g in mine if g["GameStatus"] != "1" and g["GameStatus"] != "4"]
+    live = [g for g in mine if g["GameStatus"] != "1" and g["GameStatus"] != "4" and g["Date"] == today]
     upcoming = [g for g in mine if g["GameStatus"] == "1" and g["Date"] >= today]
     finals = [g for g in mine if g["GameStatus"] == "4"]
     game = None
