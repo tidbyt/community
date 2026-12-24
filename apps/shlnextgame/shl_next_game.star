@@ -168,7 +168,7 @@ def abbrev(code, center):
     label = DISPLAY_CODE.get(code, code)
     return render.Padding(
         pad = (center - len(label) * 2, 17, 0, 0),
-        child = render.Text(content = label, font = "tom-thumb", color = "#FFFFFF"),
+        child = render.Text(content = label, font = "CG-pixel-3x5-mono", color = "#FFFFFF"),
     )
 
 def main(config):
