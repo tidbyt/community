@@ -74,6 +74,45 @@ DISPLAY_CODE = {
     "OHK": "ORE",
 }
 
+# Team uuids on shl.se, keyed by feed code. next-game-day skips
+# today's slate on a game day, so today's games are reassembled from
+# the per-team upcoming-games lists instead.
+TEAM_UUID = {
+    "BIF": "1ab8-1ab8bfj7N",
+    "DIF": "2459-2459QTs1f",
+    "FBK": "752c-752c12zB7Z",
+    "FHC": "087a-087aTQv9u",
+    "HV71": "3db0-3db09jXTE",
+    "IFB": "4519-4519Rdei6",
+    "LHC": "41c4-41c4BiYZU",
+    "LHF": "1a71-1a71gTHKh",
+    "MIF": "8e6f-8e6fUXJvi",
+    "OHK": "82eb-82ebmgaJ8",
+    "RBK": "ee93-ee93uy4oW",
+    "SAIK": "50e6-50e6DYeWM",
+    "TIK": "31d1-31d1NbSlR",
+    "VLH": "fe02-fe02mf1FN",
+}
+
+def fetch_today_games(today_str):
+    seen = {}
+    for code in TEAM_UUID:
+        resp = http.get("%s/upcoming-games/%s" % (API, TEAM_UUID[code]), ttl_seconds = 600)
+        if resp.status_code != 200:
+            continue
+        games = resp.json().get("upcomingGames", [])
+        if not games:
+            continue
+        g = games[0]
+        day = time.parse_time(g["startDateTime"]).in_location("Europe/Stockholm").format("2006-01-02")
+        if day == today_str:
+            seen[g["uuid"]] = g
+    out = []
+    for uuid in seen:
+        out.append(seen[uuid])
+    out = sorted(out, key = lambda g: g["startDateTime"])
+    return out
+
 def fetch_day(which):
     resp = http.get("%s/%s?seasonSeriesGameType=%s" % (API, which, SSGT), ttl_seconds = 600)
     if resp.status_code != 200:
@@ -124,19 +163,35 @@ def tight_text(text):
     parts = []
     for i, ch in enumerate(text.elems()):
         pad = (0, 0, -1, 0) if i < len(text) - 1 else (0, 0, 0, 0)
-        parts.append(render.Padding(pad = pad, child = render.Text(content = ch, font = "tom-thumb", color = "#FFFFFF")))
+        parts.append(render.Padding(pad = pad, child = render.Text(content = ch, font = "CG-pixel-3x5-mono", color = "#FFFFFF")))
     return render.Row(children = parts)
+
+def code_fits_dina(code, record):
+    # Smart mix: preview codes are set in Dina wherever they fit beside
+    # the CG record, and fall back to CG on rows that would collide.
+    # Measured ink: a 3-char Dina code ends at x=33 and an 8-char record
+    # starts at x=37; a 4-char Dina code (HV71) ends at x=39 and a
+    # 6-char record starts at x=43. One character longer on either side
+    # and the two touch, so those rows use CG codes instead.
+    if len(code) <= 3:
+        return len(record) <= 8
+    return len(record) <= 6
 
 def team_row(info, is_final, record = ""):
     code = info["code"]
     display = DISPLAY_CODE.get(code, code)
     winner = is_final and info.get("status") == "WIN"
     ink = WINNER_YELLOW if winner else "#FFFFFF"
+    code_font = "Dina_r400-6"
+    code_pad = (17, 1, 0, 0)
+    if not is_final and record and not code_fits_dina(display, record):
+        code_font = "CG-pixel-3x5-mono"
+        code_pad = (17, 3, 0, 0)
     children = [
-        render.Box(width = 64, height = 11, color = TEAM_COLORS.get(code, "#222222")),
+        render.Box(width = 64, height = 12, color = TEAM_COLORS.get(code, "#222222")),
         render.Padding(
-            pad = (15, 0, 0, 0),
-            child = render.Text(content = display, font = "6x10", color = ink),
+            pad = code_pad,
+            child = render.Text(content = display, font = code_font, color = ink),
         ),
     ]
     if is_final:
@@ -144,8 +199,8 @@ def team_row(info, is_final, record = ""):
             main_align = "end",
             expanded = True,
             children = [render.Padding(
-                pad = (0, 0, 2, 0),
-                child = render.Text(content = str(int(info["score"])), font = "6x10", color = ink),
+                pad = (0, 1, 2, 0),
+                child = render.Text(content = str(int(info["score"])), font = "Dina_r400-6", color = ink),
             )],
         ))
     elif record:
@@ -162,36 +217,37 @@ def team_row(info, is_final, record = ""):
 def logo_slot(code):
     src = TEAM_LOGOS.get(code)
     if src == None:
-        return render.Box(width = 15, height = 11)
+        return render.Box(width = 16, height = 12)
     return render.Box(
-        width = 15,
-        height = 11,
-        child = render.Image(src = base64.decode(src), width = 14, height = 14),
+        width = 16,
+        height = 12,
+        child = render.Image(src = base64.decode(src), width = 16, height = 16),
     )
 
 def game_screen(g, records, show_date = False):
-    is_final = g["state"] == "post-game"
+    # Live games show their score too (state "live" comes from the
+    # swehockey live overlay in the fallback pipeline; shl.se itself
+    # never reports a live state). Winner highlighting still keys off
+    # status == "WIN", which only post-game rows carry.
+    is_final = g["state"] == "post-game" or g["state"] == "live" or g["state"] == "live-game"
     content = render.Column(
         children = [
             render.Box(
                 width = 64,
-                height = 10,
+                height = 8,
                 color = "#000000",
-                child = render.Stack(
+                child = render.Row(
+                    main_align = "space_between",
+                    cross_align = "center",
+                    expanded = True,
                     children = [
                         render.Padding(
-                            pad = (1, 1, 0, 0),
+                            pad = (1, 0, 0, 0),
                             child = render.Image(src = base64.decode(SHL_WORDMARK), width = 25, height = 8),
                         ),
-                        render.Row(
-                            main_align = "end",
-                            expanded = True,
-                            children = [
-                                render.Padding(
-                                    pad = (0, 0, 1, 0),
-                                    child = render.Text(content = header_status(g, show_date), font = "6x10", color = "#FFFFFF"),
-                                ),
-                            ],
+                        render.Padding(
+                            pad = (0, 0, 1, 0),
+                            child = render.Text(content = header_status(g, show_date), font = "CG-pixel-3x5-mono", color = "#FFFFFF"),
                         ),
                     ],
                 ),
@@ -202,7 +258,7 @@ def game_screen(g, records, show_date = False):
     )
     logos = render.Column(
         children = [
-            render.Box(width = 15, height = 10),
+            render.Box(width = 16, height = 8),
             logo_slot(g["awayTeamInfo"]["code"]),
             logo_slot(g["homeTeamInfo"]["code"]),
         ],
@@ -218,8 +274,8 @@ def main(config):
     next_day = fetch_day("next-game-day")
     records = fetch_records()
 
-    slate = []
-    if next_day and next_day["games"]:
+    slate = fetch_today_games(now.format("2006-01-02"))
+    if not slate and next_day and next_day["games"]:
         first_start = None
         for g in next_day["games"]:
             u = time.parse_time(g["startDateTime"]).unix
