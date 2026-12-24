@@ -100,13 +100,18 @@ def current_season_id():
         return now.year * 10000 + (now.year + 1)
     return (now.year - 1) * 10000 + now.year
 
+# Verified rookie points leaders, refreshed by update_rookies.py
+# (MoneyPuck candidate diff + api-web landing verification). Used
+# only when the stats API query below returns nothing.
+ROOKIE_FALLBACK = [{"firstName": {"default": "Cole"}, "lastName": {"default": "Hutson"}, "teamAbbrev": "WSH", "value": 33}, {"firstName": {"default": "Ivar"}, "lastName": {"default": "Stenberg"}, "teamAbbrev": "SJS", "value": 32}, {"firstName": {"default": "Trevor"}, "lastName": {"default": "Connelly"}, "teamAbbrev": "VGK", "value": 26}, {"firstName": {"default": "Roman"}, "lastName": {"default": "Kantserov"}, "teamAbbrev": "CHI", "value": 25}, {"firstName": {"default": "T.J."}, "lastName": {"default": "Hughes"}, "teamAbbrev": "COL", "value": 24}, {"firstName": {"default": "Gavin"}, "lastName": {"default": "McKenna"}, "teamAbbrev": "TOR", "value": 21}, {"firstName": {"default": "Ilya"}, "lastName": {"default": "Protas"}, "teamAbbrev": "WSH", "value": 18}, {"firstName": {"default": "Victor"}, "lastName": {"default": "Eklund"}, "teamAbbrev": "NYI", "value": 18}, {"firstName": {"default": "James"}, "lastName": {"default": "Hagens"}, "teamAbbrev": "BOS", "value": 18}, {"firstName": {"default": "Judd"}, "lastName": {"default": "Caulfield"}, "teamAbbrev": "ANA", "value": 17}]
+
 def fetch_rookies():
     # The leaders endpoint has no rookie filter, so use the NHL stats API's
     # skater summary with its official isRookie flag, sorted by points.
     url = "https://api.nhle.com/stats/rest/en/skater/summary?isAggregate=false&isGame=false&sort=%5B%7B%22property%22%3A%22points%22%2C%22direction%22%3A%22DESC%22%7D%5D&start=0&limit=10&cayenneExp=seasonId%3D" + str(current_season_id()) + "%20and%20isRookie%3D1"
     resp = http.get(url, ttl_seconds = 3600)
     if resp.status_code != 200:
-        return []
+        return ROOKIE_FALLBACK
     out = []
     for r in resp.json().get("data", []):
         full = r["skaterFullName"]
@@ -120,6 +125,8 @@ def fetch_rookies():
             "teamAbbrev": r["teamAbbrevs"].split(",")[0],
             "value": r["points"],
         })
+    if not out:
+        return ROOKIE_FALLBACK
     return out
 
 def fetch_leaders(cat):
@@ -201,8 +208,8 @@ def page_screen(players, key, logos):
                 expanded = True,
                 main_align = "space_between",
                 children = [
-                    render.Padding(pad = (12, 0, 0, 0), child = render.Text(name, font = "tom-thumb", color = "#FFFFFF")),
-                    render.Padding(pad = (0, 0, 1, 0), child = render.Text(valstr, font = "tom-thumb", color = "#FFFFFF")),
+                    render.Padding(pad = (12, 0, 0, 0), child = render.Text(name, font = "CG-pixel-3x5-mono", color = "#FFFFFF")),
+                    render.Padding(pad = (0, 0, 1, 0), child = render.Text(valstr, font = "CG-pixel-3x5-mono", color = "#FFFFFF")),
                 ],
             ),
         ))
@@ -228,8 +235,8 @@ def title_screen(cat, page_note):
                 expanded = True,
                 main_align = "space_between",
                 children = [
-                    render.Padding(pad = (1, 1, 0, 0), child = render.Text("NHL", font = "tom-thumb", color = "#FFB81C")),
-                    render.Padding(pad = (0, 1, 1, 0), child = render.Text("LEADERS", font = "tom-thumb", color = "#FFFFFF")),
+                    render.Padding(pad = (1, 1, 0, 0), child = render.Text("NHL", font = "CG-pixel-3x5-mono", color = "#FFB81C")),
+                    render.Padding(pad = (0, 1, 1, 0), child = render.Text("LEADERS", font = "CG-pixel-3x5-mono", color = "#FFFFFF")),
                 ],
             ),
             render.Row(
@@ -240,7 +247,7 @@ def title_screen(cat, page_note):
             render.Row(
                 expanded = True,
                 main_align = "center",
-                children = [render.Text(page_note, font = "tom-thumb", color = "#AAAAAA")],
+                children = [render.Text(page_note, font = "CG-pixel-3x5-mono", color = "#AAAAAA")],
             ),
         ],
     )
