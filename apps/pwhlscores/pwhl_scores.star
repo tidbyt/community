@@ -8,8 +8,8 @@ Description: PWHL scores in the style of the NHL Scores app: the
     appear as previews with start times and full records (and each
     flips to its final as it ends). Scores come from the league's
     HockeyTech scorebar feed; crests are the league's own, embedded
-    at 16x16, and the header wordmark is the league's logo, tinted a
-    brighter purple so it reads on the black header.
+    at 16x16. The header shows the league initials as text in the
+    same style as the AHL and ECHL boards, in purple.
 Author: gomipanda666
 """
 
@@ -203,7 +203,7 @@ def game_screen(g, show_date = False):
                     children = [
                         render.Padding(
                             pad = (1, 0, 0, 0),
-                            child = render.Image(src = base64.decode(PWHL_WORDMARK), width = 25, height = 6),
+                            child = render.Text(content = "PWHL", font = "tb-8", color = PWHL_PURPLE),
                         ),
                         render.Padding(
                             pad = (0, 0, 1, 0),
@@ -271,7 +271,7 @@ def main(config):
         return render.Root(
             child = render.Column(
                 children = [
-                    render.Image(src = base64.decode(PWHL_WORDMARK), width = 25, height = 6),
+                    render.Text(content = "PWHL", font = "tb-8", color = PWHL_PURPLE),
                     render.Text(content = "NO GAMES", font = "6x10", color = "#FFFFFF"),
                 ],
             ),
