@@ -224,13 +224,89 @@ def logo_slot(code):
         child = render.Image(src = base64.decode(src), width = 16, height = 16),
     )
 
-def game_screen(g, records, show_date = False):
-    # Live games show their score too (state "live" comes from the
-    # swehockey live overlay in the fallback pipeline; shl.se itself
-    # never reports a live state). Winner highlighting still keys off
-    # status == "WIN", which only post-game rows carry.
+CREST_SIZE = {"HV71": 20}
+
+def crest_slot(code):
+    src = TEAM_LOGOS.get(code)
+    size = CREST_SIZE.get(code, 16)
+    if src == None:
+        return render.Box(width = size, height = size)
+    return render.Image(src = base64.decode(src), width = size, height = size)
+
+def team_panel(info, is_final, record, flip, align_end = False):
+    code = info["code"]
+    display = DISPLAY_CODE.get(code, code)
+    winner = is_final and info.get("status") == "WIN"
+    ink = WINNER_YELLOW if winner else "#FFFFFF"
+    bottom = display
+    show_record = not is_final and flip and record
+    if show_record:
+        bottom = record
+    # Fixed geometry: the crest sits at a pinned position and the
+    # bottom line lives in its own full-width strip, so flipping
+    # between the code and the (wider) record never moves the crest.
+    return render.Stack(
+        children = [
+            render.Box(width = 32, height = 24, color = TEAM_COLORS.get(code, "#222222")),
+            render.Padding(
+                pad = (22 - CREST_SIZE.get(code, 16) // 2, 9 - CREST_SIZE.get(code, 16) // 2, 0, 0) if align_end else (10 - CREST_SIZE.get(code, 16) // 2, 9 - CREST_SIZE.get(code, 16) // 2, 0, 0),
+                child = crest_slot(code),
+            ),
+            render.Padding(
+                pad = (0, 17, 0, 0),
+                child = render.Box(
+                    width = 32,
+                    height = 7,
+                    child = render.Row(
+                        main_align = "center",
+                        cross_align = "center",
+                        expanded = True,
+                        children = [tight_text(bottom) if show_record else render.Text(content = bottom, font = "CG-pixel-3x5-mono", color = ink)],
+                    ),
+                ),
+            ),
+        ],
+    )
+
+def game_screen(g, records, show_date = False, flip = False):
+    # Side-by-side layout (his call, 2026-12-29, from a TV highlights
+    # bug): away panel left, home panel right, score (or VS) split
+    # across the seam between the two team colors, no center box.
     is_final = g["state"] == "post-game" or g["state"] == "live" or g["state"] == "live-game"
-    content = render.Column(
+    away = g["awayTeamInfo"]
+    home = g["homeTeamInfo"]
+    if is_final:
+        away_ink = WINNER_YELLOW if away.get("status") == "WIN" else "#FFFFFF"
+        home_ink = WINNER_YELLOW if home.get("status") == "WIN" else "#FFFFFF"
+        center_child = render.Row(
+            main_align = "center",
+            cross_align = "center",
+            children = [
+                render.Text(content = str(int(away["score"])), font = "Dina_r400-6", color = away_ink),
+                render.Box(width = 3, height = 1),
+                render.Text(content = str(int(home["score"])), font = "Dina_r400-6", color = home_ink),
+            ],
+        )
+    else:
+        center_child = render.Text(content = "VS", font = "Dina_r400-6", color = "#FFFFFF")
+    body = render.Stack(
+        children = [
+            render.Row(children = [
+                team_panel(away, is_final, records.get(away["code"], ""), flip),
+                team_panel(home, is_final, records.get(home["code"], ""), flip, True),
+            ]),
+            render.Row(
+                main_align = "center",
+                expanded = True,
+                children = [render.Column(
+                    main_align = "center",
+                    expanded = True,
+                    children = [center_child],
+                )],
+            ),
+        ],
+    )
+    return render.Column(
         children = [
             render.Box(
                 width = 64,
@@ -252,20 +328,12 @@ def game_screen(g, records, show_date = False):
                     ],
                 ),
             ),
-            team_row(g["awayTeamInfo"], is_final, records.get(g["awayTeamInfo"]["code"], "")),
-            team_row(g["homeTeamInfo"], is_final, records.get(g["homeTeamInfo"]["code"], "")),
+            body,
         ],
     )
-    logos = render.Column(
-        children = [
-            render.Box(width = 16, height = 8),
-            logo_slot(g["awayTeamInfo"]["code"]),
-            logo_slot(g["homeTeamInfo"]["code"]),
-        ],
-    )
-    return render.Stack(children = [content, logos])
 
 def main(config):
+
     focus = config.str("focus", "all")
     rotation = int(config.str("rotation", "5"))
     now = time.now().in_location("Europe/Stockholm")
@@ -336,8 +404,8 @@ def main(config):
         # Same-day previews just show the start time; the date flip is
         # only for games on a future day.
         game_date = time.parse_time(g["startDateTime"]).in_location("Europe/Stockholm").format("2006-01-02")
-        screen_date = game_screen(g, records, game_date != today)
-        screen_time = game_screen(g, records, False)
+        screen_date = game_screen(g, records, game_date != today, False)
+        screen_time = game_screen(g, records, False, True)
         for i in range(per_screen):
             frames.append(screen_date if (i // 33) % 2 == 0 else screen_time)
     return render.Root(
