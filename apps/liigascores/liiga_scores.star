@@ -150,52 +150,50 @@ def code_fits_dina(code, record):
         return len(record) <= 8
     return len(record) <= 6
 
-def team_row(g, side, records):
+CREST_SIZE = {"kärpät": 20, "pelicans": 20, "sport": 20}
+
+def crest_slot(slug):
+    src = TEAM_LOGOS.get(slug)
+    size = CREST_SIZE.get(slug, 16)
+    if src == None:
+        return render.Box(width = size, height = size)
+    return render.Image(src = base64.decode(src), width = size, height = size)
+
+def team_panel(g, side, records, flip, align_end = False):
     slug = team_slug(g[side + "TeamId"])
     display = DISPLAY_CODE.get(slug, slug.upper())
     ended = g["ended"]
     winner = ended and ((side == "home") == g["homeTeamWinner"])
     ink = WINNER_YELLOW if winner else "#FFFFFF"
-    code_font = "Dina_r400-6"
-    code_pad = (17, 1, 0, 0)
-    if not ended and not g["started"] and records.get(slug) and not code_fits_dina(display, records[slug]):
-        code_font = "CG-pixel-3x5-mono"
-        code_pad = (17, 3, 0, 0)
-    children = [
-        render.Box(width = 64, height = 12, color = TEAM_COLORS.get(slug, "#222222")),
-        render.Padding(
-            pad = code_pad,
-            child = render.Text(content = display, font = code_font, color = ink),
-        ),
-    ]
-    if ended or g["started"]:
-        children.append(render.Row(
-            main_align = "end",
-            expanded = True,
-            children = [render.Padding(
-                pad = (0, 1, 2, 0),
-                child = render.Text(content = str(int(g[side + "TeamGoals"])), font = "Dina_r400-6", color = ink),
-            )],
-        ))
-    elif records.get(slug):
-        children.append(render.Row(
-            main_align = "end",
-            expanded = True,
-            children = [render.Padding(
-                pad = (0, 3, 2, 0),
-                child = tight_text(records[slug], "#FFFFFF"),
-            )],
-        ))
-    return render.Stack(children = children)
+    record = records.get(slug, "")
+    show_record = not ended and not g["started"] and flip and bool(record)
+    bottom = record if show_record else display
 
-def logo_slot(slug):
-    src = TEAM_LOGOS.get(slug)
-    if src == None:
-        return render.Box(width = 16, height = 12)
-    return render.Box(
-        width = 16,
-        height = 12,
-        child = render.Image(src = base64.decode(src), width = 16, height = 16),
+    # Fixed geometry, same as the SHL side-by-side board: the crest
+    # sits at a pinned position and the bottom line lives in its own
+    # full-width strip, so flipping between the code and the (wider)
+    # record never moves the crest.
+    return render.Stack(
+        children = [
+            render.Box(width = 32, height = 24, color = TEAM_COLORS.get(slug, "#222222")),
+            render.Padding(
+                pad = (22 - CREST_SIZE.get(slug, 16) // 2, 9 - CREST_SIZE.get(slug, 16) // 2, 0, 0) if align_end else (10 - CREST_SIZE.get(slug, 16) // 2, 9 - CREST_SIZE.get(slug, 16) // 2, 0, 0),
+                child = crest_slot(slug),
+            ),
+            render.Padding(
+                pad = (0, 17, 0, 0),
+                child = render.Box(
+                    width = 32,
+                    height = 7,
+                    child = render.Row(
+                        main_align = "center",
+                        cross_align = "center",
+                        expanded = True,
+                        children = [tight_text(bottom, "#FFFFFF") if show_record else render.Text(content = bottom, font = "CG-pixel-3x5-mono", color = ink)],
+                    ),
+                ),
+            ),
+        ],
     )
 
 def league_mark():
@@ -204,8 +202,43 @@ def league_mark():
         child = render.Image(src = base64.decode(LEAGUE_LOGO), width = LOGO_W, height = LOGO_H),
     )
 
-def game_screen(g, records, show_date = False):
-    content = render.Column(
+def game_screen(g, records, show_date = False, flip = False):
+    # Side-by-side layout (his call, 2026-12-29, matching the SHL
+    # board): away panel left, home panel right, score (or VS) split
+    # across the seam between the two team colors, no center box.
+    show_score = g["ended"] or g["started"]
+    if show_score:
+        away_ink = WINNER_YELLOW if (g["ended"] and not g["homeTeamWinner"]) else "#FFFFFF"
+        home_ink = WINNER_YELLOW if (g["ended"] and g["homeTeamWinner"]) else "#FFFFFF"
+        center_child = render.Row(
+            main_align = "center",
+            cross_align = "center",
+            children = [
+                render.Text(content = str(int(g["awayTeamGoals"])), font = "Dina_r400-6", color = away_ink),
+                render.Box(width = 3, height = 1),
+                render.Text(content = str(int(g["homeTeamGoals"])), font = "Dina_r400-6", color = home_ink),
+            ],
+        )
+    else:
+        center_child = render.Text(content = "VS", font = "Dina_r400-6", color = "#FFFFFF")
+    body = render.Stack(
+        children = [
+            render.Row(children = [
+                team_panel(g, "away", records, flip),
+                team_panel(g, "home", records, flip, True),
+            ]),
+            render.Row(
+                main_align = "center",
+                expanded = True,
+                children = [render.Column(
+                    main_align = "center",
+                    expanded = True,
+                    children = [center_child],
+                )],
+            ),
+        ],
+    )
+    return render.Column(
         children = [
             render.Box(
                 width = 64,
@@ -224,18 +257,9 @@ def game_screen(g, records, show_date = False):
                     ],
                 ),
             ),
-            team_row(g, "away", records),
-            team_row(g, "home", records),
+            body,
         ],
     )
-    logos_col = render.Column(
-        children = [
-            render.Box(width = 16, height = 8),
-            logo_slot(team_slug(g["awayTeamId"])),
-            logo_slot(team_slug(g["homeTeamId"])),
-        ],
-    )
-    return render.Stack(children = [content, logos_col])
 
 def main(config):
     focus = config.str("focus", "all")
@@ -324,8 +348,8 @@ def main(config):
     for g in slate:
         # Same-day previews just show the start time; the date flip is
         # only for games on a future day.
-        screen_date = game_screen(g, records, game_date_hki(g) != today)
-        screen_time = game_screen(g, records, False)
+        screen_date = game_screen(g, records, game_date_hki(g) != today, False)
+        screen_time = game_screen(g, records, False, True)
         for i in range(per_screen):
             frames.append(screen_date if (i // 33) % 2 == 0 else screen_time)
     return render.Root(
