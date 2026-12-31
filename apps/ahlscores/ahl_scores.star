@@ -138,7 +138,15 @@ def tight_text(text):
     return render.Row(children = parts)
 
 def fmt_time(g):
-    # "7:00 pm" -> "7:00P"
+    # Start times are shown in US Eastern time, converted from the feed's
+    # ISO timestamp. (The feed's own formatted time is the home team's local
+    # time on the ECHL/AHL feeds, and already Eastern on the PWHL feed.)
+    iso = g.get("GameDateISO8601", "")
+    if len(iso) > 20 and "T" in iso:
+        s = time.parse_time(iso).in_location("America/New_York").format("3:04PM")
+        return s[:len(s) - 1]  # "7:10PM" -> "7:10P"
+
+    # Fall back to the feed's formatted time: "7:00 pm" -> "7:00P"
     t = g["ScheduledFormattedTime"]
     parts = t.split(" ")
     if len(parts) == 2:
