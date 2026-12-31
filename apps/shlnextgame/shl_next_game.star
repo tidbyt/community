@@ -138,10 +138,12 @@ def ascii_upper(text):
     return out
 
 def marquee_text(g):
-    start = time.parse_time(g["startDateTime"]).in_location("Europe/Stockholm")
+    # Dates and start times are shown in US Eastern time (converted from
+    # the feed's Stockholm-local timestamp).
+    start = time.parse_time(g["startDateTime"]).in_location("America/New_York")
     venue = ascii_upper((g.get("venueInfo") or {}).get("name") or "")
     if g["state"] == "pre-game":
-        text = start.format("Mon Jan 2").upper() + " @ " + start.format("15:04")
+        text = start.format("Mon Jan 2").upper() + " @ " + start.format("3:04 PM")
     elif g["state"] == "post-game":
         label = "FINAL"
         if g["shootout"]:
