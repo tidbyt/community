@@ -1,0 +1,8 @@
+---
+id: liiga-scores
+name: Liiga Scores
+summary: Liiga scores and previews
+desc: Shows Finnish Liiga scores in the style of a classic scores board — the league's wordmark in gold in the header, one team-color band per team with its crest and abbreviation, and the winner in yellow. The most recent finals stay up until 3.5 hours before the next game day's first game; from then on, that game day appears as previews with start times and team records, flipping to finals as games end. Every game in the slate is shown within the display window. Data comes from liiga.fi's public API.
+author: gomipanda666
+fileName: liiga_scores.star
+packageName: liigascores
