@@ -1,0 +1,7 @@
+id: echl-next-game
+name: ECHL Next Game
+summary: Your team's next ECHL game
+desc: Your ECHL team's next game with both crests and the date, start time and venue scrolling across the bottom. Live score and period during the game.
+author: gomipanda666
+fileName: echl_next_game.star
+packageName: echlnextgame
