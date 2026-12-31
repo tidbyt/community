@@ -111,7 +111,11 @@ def game_date_hki(g):
     return time.parse_time(g["start"]).in_location("Europe/Helsinki").format("2006-01-02")
 
 def start_time_hki(g):
-    return time.parse_time(g["start"]).in_location("Europe/Helsinki").format("15:04")
+    # Start times are shown in US Eastern time (converted from the feed's
+    # Helsinki-local timestamp), in the same 12-hour style as the other
+    # scoreboards.
+    s = time.parse_time(g["start"]).in_location("America/New_York").format("3:04PM")
+    return s[:len(s) - 1]
 
 def header_status(g, show_date = False):
     if show_date and not g["ended"] and not g["started"]:
