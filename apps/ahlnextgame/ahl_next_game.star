@@ -127,6 +127,7 @@ def fetch_schedule(season_id, team):
             "GameClock": g["game_clock"],
             "ScheduledFormattedTime": g["scheduled_time"],
             "ScheduledTime": g["schedule_time"],
+            "GameDateISO8601": g.get("GameDateISO8601", ""),
             "venue_name": g["venue_name"],
         })
     return games
@@ -136,12 +137,26 @@ def fetch_schedule(season_id, team):
 # marquee font is ASCII-only, and just dropping these letters left
 # holes in the name.
 VENUE_PAIRS = [
-    ("é", "E"), ("è", "E"), ("ê", "E"), ("ë", "E"),
-    ("à", "A"), ("â", "A"), ("ä", "A"), ("å", "A"),
-    ("î", "I"), ("ï", "I"),
-    ("ô", "O"), ("ö", "O"),
-    ("ù", "U"), ("û", "U"), ("ü", "U"),
-    ("ç", "C"), ("ñ", "N"), ("æ", "AE"), ("œ", "OE"), ("ß", "SS"),
+    ("é", "E"),
+    ("è", "E"),
+    ("ê", "E"),
+    ("ë", "E"),
+    ("à", "A"),
+    ("â", "A"),
+    ("ä", "A"),
+    ("å", "A"),
+    ("î", "I"),
+    ("ï", "I"),
+    ("ô", "O"),
+    ("ö", "O"),
+    ("ù", "U"),
+    ("û", "U"),
+    ("ü", "U"),
+    ("ç", "C"),
+    ("ñ", "N"),
+    ("æ", "AE"),
+    ("œ", "OE"),
+    ("ß", "SS"),
 ]
 
 def ascii_upper(text):
@@ -158,14 +173,24 @@ def ascii_upper(text):
     return out
 
 def date_label(g):
-    # "2026-12-18" -> "FRI DEC 18"
+    # The game's date in US Eastern time -> "FRI DEC 18"
+    iso = g.get("GameDateISO8601", "")
+    if len(iso) > 20 and "T" in iso:
+        return time.parse_time(iso).in_location("America/New_York").format("Mon Jan 2").upper()
     t = time.parse_time(g["Date"], "2006-01-02", "America/New_York")
     return t.format("Mon Jan 2").upper()
 
 def marquee_text(g):
     venue = ascii_upper(g.get("venue_name") or "")
     if g["GameStatus"] == "1":
-        text = date_label(g) + " @ " + ascii_upper(g["ScheduledFormattedTime"])
+        # Start times are shown in US Eastern time, converted from the
+        # feed's ISO timestamp (its formatted time is venue-local).
+        iso = g.get("GameDateISO8601", "")
+        if len(iso) > 20 and "T" in iso:
+            start = time.parse_time(iso).in_location("America/New_York").format("3:04 PM")
+        else:
+            start = ascii_upper(g["ScheduledFormattedTime"])
+        text = date_label(g) + " @ " + start
     elif g["GameStatus"] == "4":
         text = "FINAL - " + date_label(g)
     else:
