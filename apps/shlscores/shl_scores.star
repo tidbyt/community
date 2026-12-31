@@ -140,8 +140,12 @@ def fetch_records():
     return records
 
 def start_time_local(g):
+    # Start times are shown in US Eastern time (converted from the feed's
+    # Stockholm-local timestamp), in the same 12-hour style as the other
+    # scoreboards.
     t = time.parse_time(g["startDateTime"])
-    return t.in_location("Europe/Stockholm").format("15:04")
+    s = t.in_location("America/New_York").format("3:04PM")
+    return s[:len(s) - 1]
 
 def header_status(g, show_date = False):
     if show_date and g["state"] == "pre-game":
@@ -242,6 +246,7 @@ def team_panel(info, is_final, record, flip, align_end = False):
     show_record = not is_final and flip and record
     if show_record:
         bottom = record
+
     # Fixed geometry: the crest sits at a pinned position and the
     # bottom line lives in its own full-width strip, so flipping
     # between the code and the (wider) record never moves the crest.
@@ -333,7 +338,6 @@ def game_screen(g, records, show_date = False, flip = False):
     )
 
 def main(config):
-
     focus = config.str("focus", "all")
     rotation = int(config.str("rotation", "5"))
     now = time.now().in_location("Europe/Stockholm")
