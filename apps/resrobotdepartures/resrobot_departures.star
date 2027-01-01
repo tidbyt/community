@@ -127,6 +127,7 @@ def main(config):
 
     return render.Root(
         delay = 90,
+        show_full_animation = True,
         child = render.Column(children = [
             render.Row(children = [
                 cell("BUS", 10, p["amber"]),
