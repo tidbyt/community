@@ -299,20 +299,24 @@ def page_screen(players, key, logos):
     ])
 
 # The NHL shield (from the league logo the user supplied 2027-01-01),
-# drawn 16x18 in the title corner in place of the old gold "NHL" text.
-NHL_SHIELD = "iVBORw0KGgoAAAANSUhEUgAAABAAAAASCAIAAADdWck9AAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAC7UlEQVR4nG1SW0ySARQ+PxfBX/GCS8GhTfJSeUtrTS3vU7FairVaWz60lq3Nth7U2soHUss1rc1pktpWYZG1IT3YMk0gL5SWE8xLJFnqshTh54e8Af/fA4Vu9r2c23d2zvl2AAAAgBPAqRW3wj/kCE9dr6hyhZ09Kgbq7vQRp2ltlajUw6rB4VUM8+Fwuf6+eekHzPjvicnxyN07p77P6+YXVXIpACAIQGlpCd2NmZyUSKUx5o0mlocHPyjAYDJbrStjY5qIiF2BAdtOXyhDGfTRIRXy6HmHTqNO2J8ok8v6+/qEBfm6z19k7TIAYDAYuGXFjY6IRKLYyGixpO1KWQkADS08V6xUKGALZHJ5q+SJ03/W1vb44YPMtDQK2JfX7I71NdtmalhYOEmSUonETtidmTWbY8VOvlEqKQBgta56enu52FU3qweHhoKDghcMxhD+jqjoKACYmZkjCAIAKADA8vJESIeTPfV1em98vEAgwHH8bFGRYcEwqh3NFxbk5ubguBkAKL6c4Mgw/q3qGwBAkuQLmVyQky2VSjEz5sn0uFh8vqa25nJp6bLFQjgcSQdTICnzcEOjuEehNC0ZubwgAGgUN7e3y5OTU2Jj4q5eK8cw3Dm8q6s7IfMIxY1KOyHMQ1HU14/9Y3ZmyWTW6/VKlaq3923n61fx++J8fP6eR9ptIdt5NE8W68PISK4gFwBm534G8Th63aT2k5Ykyays7O7uLpcYdDqNCiTNn8222YiYmBitVksQBIIgPUpV/J44BEE2C52RkYlQaYsmnDKtH7WYsZrbdxCEkp2V3j/wXq1Wu9ZwgsfjPWi516EY0AyqAQDqG+42NbfUN4hJkqyrq3fxUJSZkZp6v7lpXKO5VFZ+9OSZjW+tqKgM4fPNGObGdI8ID8NNONvPi4WyDLhFO67rffdxybCk6Hi60QAALG/vY8ICfmhoIJeLGRdfKgcRurvJ8MtiMX6bGLetr2x9tg2IRJWHjhf+t/QHBPFCZ36dSOkAAAAASUVORK5CYII="
+# drawn 14x16 in the title corner in place of the old gold "NHL" text.
+NHL_SHIELD = "iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAIAAACp9tltAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAACU0lEQVR4nGNgYGBgYGAor2nQNrGAsE0d3fMLiyDs+Pj4rIISCJsFQtmYG125epudk5+BjdnOwsLOVFdcXOzxo8d83FxXnn6EqGGMiU+wMjXm5ObW19V78ea1iLDoyeOHX7/+wCsgYGVlaWVh3tjctnbnIV7m3yzfmTi//fj1988/IxMTBiQQGhKSmZnFyMhYWVGZHunPxMrGwMDAMGvhSm93D2R1ixYv2n/gkK2dPQMDg7aO1onTZ/l5eJgYGBjuPXxka2sPV3fx0tWXL1/nZGXV1jcxMDAYGJg8ePTo45cvLAwMDPz8/C/vXWNgYPD29pg3f0lOVub6jRsmTZ1uYKDf1NzCy8vP8OcfMyMDE4+IpDAvR//ECWkZGV3dE9XUVQKCgn7/+nX5zLniwnwTIyMnZ4dvX7+Ymlsx6RsYKcvJXLx4ycXRWVtLvaiwlJeb29LC8vb9O2lpafMWztfX1eUX4BeUVGQIDI/5/eMHAwNDcFDI////Fy1epqauGhYe+fLFS3kFBYjre7q7SyubWIQFhaZOncbAwCAhJXP+0pVjRw/FRMUGhYaJS4jDPSojJXX32UUmFqZ/JhbmLEzMGzasDgsJDg0O//+fQUdLA67O1tZSTlHpwoVLDGysLFu3bps7b2FRUcm7D18YUEFGWuqFs2eKa9sYGBgYGRgYDA2Nq6qrJKWk3r15d+bs6Y/vPwgK8Fhb2wqLS965/3jHgaObVy55/eIRI9yAsLBwPQMDLW3N3z9+nb5w9c3Xnw/v3X346O69S+cYcIHc7Hwze09McQAc1tfYn5XN+AAAAABJRU5ErkJggg=="
 
 def title_screen(cat, page_note):
     title = cat[2]
+
+    # Fixed stacking, NOT space_between: the shield row (17px) is taller
+    # than a third of the screen, and space_between's equal shares let it
+    # shove the page-note row off the bottom edge. Natural heights here
+    # sum to 31 (16 + 10 + 5), so nothing can overflow and the
+    # page note keeps a black row beneath it.
     return render.Column(
-        expanded = True,
-        main_align = "space_between",
         children = [
             render.Row(
                 expanded = True,
                 main_align = "space_between",
                 children = [
-                    render.Padding(pad = (1, 1, 0, 0), child = render.Image(src = base64.decode(NHL_SHIELD), width = 16, height = 18)),
+                    render.Padding(pad = (1, 0, 0, 0), child = render.Image(src = base64.decode(NHL_SHIELD), width = 14, height = 16)),
                     render.Padding(pad = (0, 1, 1, 0), child = render.Text("LEADERS", font = "CG-pixel-3x5-mono", color = "#FFFFFF")),
                 ],
             ),
