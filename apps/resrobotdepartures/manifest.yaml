@@ -1,0 +1,5 @@
+id: resrobot-departures
+name: Avgångar
+summary: Swedish transit departures
+desc: Next departures from any Swedish stop (bus, train, tram) via ResRobot - line, destination and time, sorted by time, dims at night. Enter a stop name or ResRobot stop id. Requires a free ResRobot (Trafiklab) API key.
+author: Neil Costigan
