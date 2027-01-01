@@ -143,6 +143,7 @@ def main(config):
     head = ("ARR " if is_arr else "DEP ") + airport
     return render.Root(
         delay = 90,
+        show_full_animation = True,
         child = render.Column(children = [
             render.Row(children = [
                 cell(head, 10, p["amber"]),
