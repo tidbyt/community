@@ -100,8 +100,29 @@ ENTITIES = [
     ("&hellip;", "..."),
 ]
 
+def strip_tags(text):
+    # Remove every HTML tag, not just the ones the page used to use:
+    # in late December 2026 the Post started wrapping the horoscope in
+    # <span style="font-weight: 400">...</span>, and that raw markup
+    # scrolled across the board ahead of the text until it was stripped
+    # generically here.
+    out = ""
+    rest = text
+    for _ in range(20):
+        lt = rest.find("<")
+        if lt < 0:
+            out += rest
+            break
+        out += rest[:lt]
+        gt = rest.find(">", lt)
+        if gt < 0:
+            out += rest
+            break
+        rest = rest[gt + 1:]
+    return out
+
 def clean_text(raw):
-    text = raw
+    text = strip_tags(raw)
     for old, new in ENTITIES:
         text = text.replace(old, new)
     text = text.replace("<p>", " ")
@@ -120,6 +141,8 @@ def get_horoscope(sign_key):
     The page holds a promo blurb, then today's block, then yesterday's,
     each shaped like:
         <div class="horoscope__description"><p>TEXT</p></div>
+    (TEXT may itself be wrapped in inline tags such as a styled span;
+    clean_text strips all of them.)
     Today's is the first description after the "Today's Horoscope"
     heading. Returns the horoscope text, or None if anything goes wrong.
     """
