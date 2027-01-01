@@ -1,0 +1,5 @@
+id: elpris
+name: Elpris
+summary: Swedish power price
+desc: Swedish electricity spot price for your bidding zone (SE1-SE4) - the price now, the cheapest upcoming slot today and the day's peak, colour-coded cheap / mid / dear. Free, no API key (elprisetjustnu.se). Dims overnight; hours configurable.
+author: Neil Costigan
