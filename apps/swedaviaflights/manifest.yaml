@@ -1,0 +1,5 @@
+id: swedavia
+name: Swedavia
+summary: Swedish airport flights
+desc: Arrivals or departures (your choice) at any Swedavia (Swedish) airport - flight, the other airport and time, sorted by time and colour-coded for delays and cancellations. Rolls into tomorrow when today runs low, and dims at night. Requires a free Swedavia FlightInfo API key.
+author: Neil Costigan
