@@ -1,0 +1,5 @@
+id: aurora-watch
+name: Aurora Watch
+summary: Aurora Kp and cloud
+desc: Current planetary Kp index (NOAA SWPC) with cloud cover and temperature (Open-Meteo), plus a one-word verdict on whether it is worth looking up tonight. Dims at night. No API key needed - just set your latitude and longitude.
+author: Neil Costigan
