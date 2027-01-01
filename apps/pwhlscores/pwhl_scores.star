@@ -148,7 +148,7 @@ def code_fits_dina(code, record):
         return len(record) <= 8
     return len(record) <= 6
 
-CREST_SIZE = {}
+CREST_SIZE = {"HAM": 20, "VGS": 20}
 
 def crest_slot(code):
     src = TEAM_LOGOS.get(code)
