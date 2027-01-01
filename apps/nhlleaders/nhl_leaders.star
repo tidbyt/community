@@ -176,7 +176,7 @@ def current_season_id():
 # Verified rookie points leaders, refreshed by update_rookies.py
 # (MoneyPuck candidate diff + api-web landing verification). Used
 # only when the stats API query below returns nothing.
-ROOKIE_FALLBACK = [{"firstName": {"default": "Cole"}, "lastName": {"default": "Hutson"}, "teamAbbrev": "WSH", "value": 35}, {"firstName": {"default": "Ivar"}, "lastName": {"default": "Stenberg"}, "teamAbbrev": "SJS", "value": 34}, {"firstName": {"default": "Trevor"}, "lastName": {"default": "Connelly"}, "teamAbbrev": "VGK", "value": 27}, {"firstName": {"default": "Roman"}, "lastName": {"default": "Kantserov"}, "teamAbbrev": "CHI", "value": 27}, {"firstName": {"default": "T.J."}, "lastName": {"default": "Hughes"}, "teamAbbrev": "COL", "value": 25}, {"firstName": {"default": "Gavin"}, "lastName": {"default": "McKenna"}, "teamAbbrev": "TOR", "value": 23}, {"firstName": {"default": "Ilya"}, "lastName": {"default": "Protas"}, "teamAbbrev": "WSH", "value": 22}, {"firstName": {"default": "James"}, "lastName": {"default": "Hagens"}, "teamAbbrev": "BOS", "value": 20}, {"firstName": {"default": "Judd"}, "lastName": {"default": "Caulfield"}, "teamAbbrev": "ANA", "value": 18}, {"firstName": {"default": "Victor"}, "lastName": {"default": "Eklund"}, "teamAbbrev": "NYI", "value": 18}]
+ROOKIE_FALLBACK = [{"firstName": {"default": "Cole"}, "lastName": {"default": "Hutson"}, "teamAbbrev": "WSH", "value": 36}, {"firstName": {"default": "Ivar"}, "lastName": {"default": "Stenberg"}, "teamAbbrev": "SJS", "value": 34}, {"firstName": {"default": "Trevor"}, "lastName": {"default": "Connelly"}, "teamAbbrev": "VGK", "value": 27}, {"firstName": {"default": "Roman"}, "lastName": {"default": "Kantserov"}, "teamAbbrev": "CHI", "value": 27}, {"firstName": {"default": "T.J."}, "lastName": {"default": "Hughes"}, "teamAbbrev": "COL", "value": 25}, {"firstName": {"default": "Gavin"}, "lastName": {"default": "McKenna"}, "teamAbbrev": "TOR", "value": 24}, {"firstName": {"default": "Ilya"}, "lastName": {"default": "Protas"}, "teamAbbrev": "WSH", "value": 23}, {"firstName": {"default": "James"}, "lastName": {"default": "Hagens"}, "teamAbbrev": "BOS", "value": 20}, {"firstName": {"default": "Judd"}, "lastName": {"default": "Caulfield"}, "teamAbbrev": "ANA", "value": 18}, {"firstName": {"default": "Victor"}, "lastName": {"default": "Eklund"}, "teamAbbrev": "NYI", "value": 18}]
 
 def fetch_rookies():
     # The leaders endpoint has no rookie filter, so use the NHL stats API's
@@ -298,6 +298,10 @@ def page_screen(players, key, logos):
         render.Column(children = text_col),
     ])
 
+# The NHL shield (from the league logo the user supplied 2027-01-01),
+# drawn 16x18 in the title corner in place of the old gold "NHL" text.
+NHL_SHIELD = "iVBORw0KGgoAAAANSUhEUgAAABAAAAASCAIAAADdWck9AAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAC7UlEQVR4nG1SW0ySARQ+PxfBX/GCS8GhTfJSeUtrTS3vU7FairVaWz60lq3Nth7U2soHUss1rc1pktpWYZG1IT3YMk0gL5SWE8xLJFnqshTh54e8Af/fA4Vu9r2c23d2zvl2AAAAgBPAqRW3wj/kCE9dr6hyhZ09Kgbq7vQRp2ltlajUw6rB4VUM8+Fwuf6+eekHzPjvicnxyN07p77P6+YXVXIpACAIQGlpCd2NmZyUSKUx5o0mlocHPyjAYDJbrStjY5qIiF2BAdtOXyhDGfTRIRXy6HmHTqNO2J8ok8v6+/qEBfm6z19k7TIAYDAYuGXFjY6IRKLYyGixpO1KWQkADS08V6xUKGALZHJ5q+SJ03/W1vb44YPMtDQK2JfX7I71NdtmalhYOEmSUonETtidmTWbY8VOvlEqKQBgta56enu52FU3qweHhoKDghcMxhD+jqjoKACYmZkjCAIAKADA8vJESIeTPfV1em98vEAgwHH8bFGRYcEwqh3NFxbk5ubguBkAKL6c4Mgw/q3qGwBAkuQLmVyQky2VSjEz5sn0uFh8vqa25nJp6bLFQjgcSQdTICnzcEOjuEehNC0ZubwgAGgUN7e3y5OTU2Jj4q5eK8cw3Dm8q6s7IfMIxY1KOyHMQ1HU14/9Y3ZmyWTW6/VKlaq3923n61fx++J8fP6eR9ptIdt5NE8W68PISK4gFwBm534G8Th63aT2k5Ykyays7O7uLpcYdDqNCiTNn8222YiYmBitVksQBIIgPUpV/J44BEE2C52RkYlQaYsmnDKtH7WYsZrbdxCEkp2V3j/wXq1Wu9ZwgsfjPWi516EY0AyqAQDqG+42NbfUN4hJkqyrq3fxUJSZkZp6v7lpXKO5VFZ+9OSZjW+tqKgM4fPNGObGdI8ID8NNONvPi4WyDLhFO67rffdxybCk6Hi60QAALG/vY8ICfmhoIJeLGRdfKgcRurvJ8MtiMX6bGLetr2x9tg2IRJWHjhf+t/QHBPFCZ36dSOkAAAAASUVORK5CYII="
+
 def title_screen(cat, page_note):
     title = cat[2]
     return render.Column(
@@ -308,7 +312,7 @@ def title_screen(cat, page_note):
                 expanded = True,
                 main_align = "space_between",
                 children = [
-                    render.Padding(pad = (1, 1, 0, 0), child = render.Text("NHL", font = "tb-8", color = "#FFB81C")),
+                    render.Padding(pad = (1, 1, 0, 0), child = render.Image(src = base64.decode(NHL_SHIELD), width = 16, height = 18)),
                     render.Padding(pad = (0, 1, 1, 0), child = render.Text("LEADERS", font = "CG-pixel-3x5-mono", color = "#FFFFFF")),
                 ],
             ),
