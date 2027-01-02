@@ -1,0 +1,7 @@
+id: now-playing
+name: Now Playing
+summary: Album art, Now Playing
+desc: Search for any band or album and the board shows its cover art on the left under a color-cycling "Now Playing" header, with the band and album names scrolling on the right. Art is fetched from iTunes, with a MusicBrainz / Cover Art Archive fallback for albums iTunes doesn't carry.
+author: gomipanda666
+fileName: now_playing.star
+packageName: nowplaying
